@@ -2,7 +2,7 @@ body{ margin: 10;
   background: url(adv.jpg) no-repeat center/cover;
   background-attachment: fixed;
   color: rgba(255, 255, 255, 0.793); /* ✅ ALL TEXT WHITE */
-
+font-size: 22px;
      }
     .column {
   background: rgba(0, 0, 0, 0.775);
@@ -31,7 +31,7 @@ h1 {
 @media only screen and (max-width: 455px) {
     body {
         background-image: url(adv.jpg) no-repeat center/cover;
-    font-size: 10px;
+    font-size: 15px;
     line-height: 1.5;
     padding: 5px;
 }
