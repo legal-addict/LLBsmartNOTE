@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const crypto = require("crypto");
+const admin = require("firebase-admin");
 
 const app = express();
 
@@ -11,17 +12,30 @@ app.use((req, res, next) => {
   console.log("REQUEST:", req.method, req.url);
   next();
 });
-const admin = require("firebase-admin");
 
-const serviceAccount = JSON.parse(
-  process.env.FIREBASE_SERVICE_ACCOUNT
-);
+// =====================================
+// INITIALIZE FIREBASE FIRESTORE
+// =====================================
+
+const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
 
 admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount),
-  databaseURL: process.env.FIREBASE_DATABASE_URL
-}); 
-const db = admin.database();
+  credential: admin.credential.cert(serviceAccount)
+});
+
+const db = admin.firestore();
+
+// =====================================
+// CONFIGURATION & HELPERS
+// =====================================
+
+const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET;
+
+function isValidString(val) {
+  return typeof val === "string" && val.trim().length > 0;
+}
+
+// =====================================
 // CHECK PURCHASE
 // =====================================
 
@@ -29,34 +43,25 @@ app.get("/check-purchase", async (req, res) => {
   try {
     const { email, noteName } = req.query;
 
-    if (!email || !noteName) {
+    if (!isValidString(email) || !isValidString(noteName)) {
       return res.status(400).json({
         purchased: false
       });
     }
 
-    const emailKey = email
-      .trim()
-      .toLowerCase()
-      .replace(/\./g, "_");
+    const emailKey = email.trim().toLowerCase().replace(/\./g, "_");
+    const docId = `${emailKey}_${noteName.trim()}`;
 
-    const snap = await db
-      .ref(`purchases/${emailKey}/${noteName}`)
-      .once("value");
+    const docSnap = await db.collection("purchases").doc(docId).get();
 
     return res.json({
-      purchased: snap.exists()
+      purchased: docSnap.exists
     });
-
   } catch (err) {
-
-    console.error(
-      "CHECK PURCHASE ERROR:",
-      err
-    );
-
+    console.error("CHECK PURCHASE ERROR:", err);
     return res.status(500).json({
-      purchased: false
+      purchased: false,
+      error: err.message
     });
   }
 });
@@ -67,9 +72,7 @@ app.get("/check-purchase", async (req, res) => {
 
 app.post("/verify-payment", async (req, res) => {
   try {
-
-    console.log("VERIFY REQUEST");
-    console.log(req.body);
+    console.log("VERIFY REQUEST:", req.body);
 
     const {
       razorpay_order_id,
@@ -92,94 +95,53 @@ app.post("/verify-payment", async (req, res) => {
       });
     }
 
-    if (!validNotes.includes(noteName)) {
-      return res.status(400).json({
-        success: false,
-        error: "Invalid note"
-      });
-    }
-
     const generatedSignature = crypto
-      .createHmac(
-        "sha256",
-        RAZORPAY_KEY_SECRET
-      )
-      .update(
-        `${razorpay_order_id}|${razorpay_payment_id}`
-      )
+      .createHmac("sha256", RAZORPAY_KEY_SECRET)
+      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
       .digest("hex");
 
-    if (
-      generatedSignature !==
-      razorpay_signature
-    ) {
+    if (generatedSignature !== razorpay_signature) {
       return res.status(400).json({
         success: false,
         error: "Invalid signature"
       });
     }
 
-    const paymentRef = db.ref(
-      `payments/${razorpay_payment_id}`
-    );
+    const paymentRef = db.collection("payments").doc(razorpay_payment_id);
+    const paymentSnap = await paymentRef.get();
 
-    const result =
-      await paymentRef.transaction(
-        current => {
-          if (current === null) {
-            return {
-              email,
-              noteName,
-              orderId: razorpay_order_id,
-              paymentId:
-                razorpay_payment_id,
-              createdAt: Date.now()
-            };
-          }
-
-          return;
-        }
-      );
-
-    if (!result.committed) {
+    if (paymentSnap.exists) {
       return res.status(400).json({
         success: false,
-        error:
-          "Payment already processed"
+        error: "Payment already processed"
       });
     }
 
-    const emailKey = email
-      .trim()
-      .toLowerCase()
-      .replace(/\./g, "_");
+    await paymentRef.set({
+      email: email.trim().toLowerCase(),
+      noteName: noteName.trim(),
+      orderId: razorpay_order_id,
+      paymentId: razorpay_payment_id,
+      createdAt: admin.firestore.FieldValue.serverTimestamp()
+    });
 
-    await db
-      .ref(
-        `purchases/${emailKey}/${noteName}`
-      )
-      .set({
-        purchased: true,
-        email: email.toLowerCase(),
-        noteName,
-        paymentId:
-          razorpay_payment_id,
-        orderId:
-          razorpay_order_id,
-        purchasedAt: Date.now()
-      });
+    const emailKey = email.trim().toLowerCase().replace(/\./g, "_");
+    const purchaseDocId = `${emailKey}_${noteName.trim()}`;
+
+    await db.collection("purchases").doc(purchaseDocId).set({
+      purchased: true,
+      email: email.trim().toLowerCase(),
+      noteName: noteName.trim(),
+      paymentId: razorpay_payment_id,
+      orderId: razorpay_order_id,
+      purchasedAt: admin.firestore.FieldValue.serverTimestamp()
+    });
 
     return res.json({
       success: true
     });
-
   } catch (err) {
-
-    console.error(
-      "VERIFY PAYMENT ERROR:",
-      err
-    );
-
+    console.error("VERIFY PAYMENT ERROR:", err);
     return res.status(500).json({
       success: false,
       error: err.message
@@ -191,10 +153,9 @@ app.post("/verify-payment", async (req, res) => {
 // START SERVER
 // =====================================
 
-const PORT =
-  process.env.PORT || 3000;
+const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log("SERVER STARTED");
   console.log("PORT:", PORT);
 });
