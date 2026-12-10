@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const crypto = require("crypto");
+const Razorpay = require("razorpay");
 const admin = require("firebase-admin");
 
 const app = express();
@@ -26,10 +27,16 @@ admin.initializeApp({
 const db = admin.firestore();
 
 // =====================================
-// CONFIGURATION & HELPERS
+// INITIALIZE RAZORPAY
 // =====================================
 
+const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID;
 const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET;
+
+const razorpay = new Razorpay({
+  key_id: RAZORPAY_KEY_ID,
+  key_secret: RAZORPAY_KEY_SECRET
+});
 
 function isValidString(val) {
   return typeof val === "string" && val.trim().length > 0;
@@ -61,6 +68,48 @@ app.get("/check-purchase", async (req, res) => {
     console.error("CHECK PURCHASE ERROR:", err);
     return res.status(500).json({
       purchased: false,
+      error: err.message
+    });
+  }
+});
+
+// =====================================
+// CREATE ORDER
+// =====================================
+
+app.post("/create-order", async (req, res) => {
+  try {
+    console.log("CREATE ORDER REQUEST:", req.body);
+
+    const { amount, currency, noteName, email } = req.body;
+
+    // Default to 49 INR (4900 paise) if frontend does not send an amount
+    const finalAmount = amount ? Number(amount) : 4900;
+
+    const options = {
+      amount: finalAmount,
+      currency: currency || "INR",
+      receipt: `receipt_${Date.now()}`,
+      notes: {
+        email: email || "",
+        noteName: noteName || ""
+      }
+    };
+
+    const order = await razorpay.orders.create(options);
+
+    return res.json({
+      success: true,
+      order,
+      id: order.id,
+      amount: order.amount,
+      currency: order.currency,
+      key: RAZORPAY_KEY_ID
+    });
+  } catch (err) {
+    console.error("CREATE ORDER ERROR:", err);
+    return res.status(500).json({
+      success: false,
       error: err.message
     });
   }
