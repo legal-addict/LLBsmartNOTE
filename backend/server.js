@@ -20,7 +20,7 @@ const serviceAccount = JSON.parse(
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
   databaseURL: process.env.FIREBASE_DATABASE_URL
-}); ithink it wrng
+}); 
 const db = admin.database();
 // CHECK PURCHASE
 // =====================================
