@@ -200,8 +200,37 @@ app.post("/verify-payment", async (req, res) => {
   }
 });
 // =====================================
-// DELIVER NOTE (PDF)
+// DELIVER NOTE (HTML / PDF)
 // =====================================
+
+function findNoteFile(dir, targetNormalized) {
+  const ignoreDirs = new Set(["node_modules", ".git", "backend"]);
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+
+  for (const entry of entries) {
+    if (ignoreDirs.has(entry.name)) continue;
+
+    const fullPath = path.join(dir, entry.name);
+
+    if (entry.isDirectory()) {
+      const found = findNoteFile(fullPath, targetNormalized);
+      if (found) return found;
+    } else if (entry.isFile()) {
+      const ext = path.extname(entry.name).toLowerCase();
+      if (ext === ".html" || ext === ".pdf") {
+        const normalizedFile = entry.name
+          .toLowerCase()
+          .replace(/\.[^/.]+$/, "")
+          .replace(/[^a-z0-9]/g, "");
+
+        if (normalizedFile === targetNormalized) {
+          return fullPath;
+        }
+      }
+    }
+  }
+  return null;
+}
 
 app.get("/notes", async (req, res) => {
   try {
@@ -211,7 +240,7 @@ app.get("/notes", async (req, res) => {
       return res.status(400).json({ error: "Missing email or noteName" });
     }
 
-    // 1. Verify the user actually purchased this note in Firestore
+    // 1. Verify purchase in Firestore
     const emailKey = email.trim().toLowerCase().replace(/\./g, "_");
     const docId = `${emailKey}_${noteName.trim()}`;
     const docSnap = await db.collection("purchases").doc(docId).get();
@@ -220,19 +249,22 @@ app.get("/notes", async (req, res) => {
       return res.status(403).json({ error: "Purchase not found" });
     }
 
-    // 2. Locate the PDF inside the ../notes folder
-    const cleanNoteName = path.basename(noteName.trim());
-    const filePath = path.join(__dirname, "..", "notes", `${cleanNoteName}.pdf`);
+    // 2. Search all semester folders and root folder for matching .html or .pdf
+    const repoRoot = path.join(__dirname, "..");
+    const targetNormalized = noteName
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
 
-    if (!fs.existsSync(filePath)) {
-      console.error("FILE NOT FOUND AT:", filePath);
-      return res.status(404).json({ error: "Note file not found on server" });
+    const matchedFilePath = findNoteFile(repoRoot, targetNormalized);
+
+    if (!matchedFilePath) {
+      console.error("NOTE FILE NOT FOUND FOR:", noteName);
+      return res.status(404).json({ error: `Note file not found for ${noteName}` });
     }
 
-    // 3. Send the PDF file to the browser
-    res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Disposition", `inline; filename="${cleanNoteName}.pdf"`);
-    return res.sendFile(filePath);
+    // 3. Deliver the HTML or PDF note
+    return res.sendFile(matchedFilePath);
   } catch (err) {
     console.error("DELIVER NOTE ERROR:", err);
     return res.status(500).json({ error: err.message });
