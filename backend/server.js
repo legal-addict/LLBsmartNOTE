@@ -1,3 +1,5 @@
+const path = require("path");
+const fs = require("fs");
 const express = require("express");
 const cors = require("cors");
 const crypto = require("crypto");
@@ -195,6 +197,45 @@ app.post("/verify-payment", async (req, res) => {
       success: false,
       error: err.message
     });
+  }
+});
+// =====================================
+// DELIVER NOTE (PDF)
+// =====================================
+
+app.get("/notes", async (req, res) => {
+  try {
+    const { email, noteName } = req.query;
+
+    if (!isValidString(email) || !isValidString(noteName)) {
+      return res.status(400).json({ error: "Missing email or noteName" });
+    }
+
+    // 1. Verify the user actually purchased this note in Firestore
+    const emailKey = email.trim().toLowerCase().replace(/\./g, "_");
+    const docId = `${emailKey}_${noteName.trim()}`;
+    const docSnap = await db.collection("purchases").doc(docId).get();
+
+    if (!docSnap.exists) {
+      return res.status(403).json({ error: "Purchase not found" });
+    }
+
+    // 2. Locate the PDF inside the ../notes folder
+    const cleanNoteName = path.basename(noteName.trim());
+    const filePath = path.join(__dirname, "..", "notes", `${cleanNoteName}.pdf`);
+
+    if (!fs.existsSync(filePath)) {
+      console.error("FILE NOT FOUND AT:", filePath);
+      return res.status(404).json({ error: "Note file not found on server" });
+    }
+
+    // 3. Send the PDF file to the browser
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `inline; filename="${cleanNoteName}.pdf"`);
+    return res.sendFile(filePath);
+  } catch (err) {
+    console.error("DELIVER NOTE ERROR:", err);
+    return res.status(500).json({ error: err.message });
   }
 });
 
