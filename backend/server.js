@@ -85,7 +85,6 @@ app.post("/create-order", async (req, res) => {
 
     const { amount, currency, noteName, email } = req.body;
 
-    // Default to 49 INR (4900 paise) if frontend does not send an amount
     const finalAmount = amount ? Number(amount) : 4900;
 
     const options = {
@@ -199,6 +198,7 @@ app.post("/verify-payment", async (req, res) => {
     });
   }
 });
+
 // =====================================
 // DELIVER NOTE (HTML / PDF)
 // =====================================
@@ -240,7 +240,6 @@ app.get("/notes", async (req, res) => {
       return res.status(400).json({ error: "Missing email or noteName" });
     }
 
-    // 1. Verify purchase in Firestore
     const emailKey = email.trim().toLowerCase().replace(/\./g, "_");
     const docId = `${emailKey}_${noteName.trim()}`;
     const docSnap = await db.collection("purchases").doc(docId).get();
@@ -249,7 +248,6 @@ app.get("/notes", async (req, res) => {
       return res.status(403).json({ error: "Purchase not found" });
     }
 
-    // 2. Search all semester folders and root folder for matching .html or .pdf
     const repoRoot = path.join(__dirname, "..");
     const targetNormalized = noteName
       .trim()
@@ -263,7 +261,6 @@ app.get("/notes", async (req, res) => {
       return res.status(404).json({ error: `Note file not found for ${noteName}` });
     }
 
-    // 3. Deliver the HTML or PDF note
     return res.sendFile(matchedFilePath);
   } catch (err) {
     console.error("DELIVER NOTE ERROR:", err);
