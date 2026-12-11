@@ -45,6 +45,52 @@ function isValidString(val) {
 }
 
 // =====================================
+// AUTO-VERIFY HELPER (CHECKS FIRESTORE + RAZORPAY API)
+// =====================================
+
+async function verifyOrSyncPurchase(email, noteName) {
+  const cleanEmail = email.trim().toLowerCase();
+  const cleanNote = noteName.trim();
+  const emailKey = cleanEmail.replace(/\./g, "_");
+  const docId = `${emailKey}_${cleanNote}`;
+
+  // 1. Check Firebase Firestore first
+  const docSnap = await db.collection("purchases").doc(docId).get();
+  if (docSnap.exists) {
+    return true;
+  }
+
+  // 2. Fallback: Ask Razorpay directly if a paid order exists for this email & note
+  try {
+    const recentOrders = await razorpay.orders.all({ count: 50 });
+    const paidOrder = recentOrders.items.find(
+      (o) =>
+        o.status === "paid" &&
+        o.notes &&
+        (o.notes.email || "").trim().toLowerCase() === cleanEmail &&
+        (o.notes.noteName || "").trim().toLowerCase() === cleanNote.toLowerCase()
+    );
+
+    if (paidOrder) {
+      console.log("AUTO-SYNCED PAID ORDER FROM RAZORPAY:", paidOrder.id);
+      await db.collection("purchases").doc(docId).set({
+        purchased: true,
+        email: cleanEmail,
+        noteName: cleanNote,
+        orderId: paidOrder.id,
+        paymentId: "auto_synced_from_razorpay",
+        purchasedAt: admin.firestore.FieldValue.serverTimestamp()
+      });
+      return true;
+    }
+  } catch (syncErr) {
+    console.error("RAZORPAY FALLBACK SYNC ERROR:", syncErr.message);
+  }
+
+  return false;
+}
+
+// =====================================
 // CHECK PURCHASE
 // =====================================
 
@@ -58,13 +104,10 @@ app.get("/check-purchase", async (req, res) => {
       });
     }
 
-    const emailKey = email.trim().toLowerCase().replace(/\./g, "_");
-    const docId = `${emailKey}_${noteName.trim()}`;
-
-    const docSnap = await db.collection("purchases").doc(docId).get();
+    const isPurchased = await verifyOrSyncPurchase(email, noteName);
 
     return res.json({
-      purchased: docSnap.exists
+      purchased: isPurchased
     });
   } catch (err) {
     console.error("CHECK PURCHASE ERROR:", err);
@@ -240,11 +283,9 @@ app.get("/notes", async (req, res) => {
       return res.status(400).json({ error: "Missing email or noteName" });
     }
 
-    const emailKey = email.trim().toLowerCase().replace(/\./g, "_");
-    const docId = `${emailKey}_${noteName.trim()}`;
-    const docSnap = await db.collection("purchases").doc(docId).get();
+    const isPurchased = await verifyOrSyncPurchase(email, noteName);
 
-    if (!docSnap.exists) {
+    if (!isPurchased) {
       return res.status(403).json({ error: "Purchase not found" });
     }
 
