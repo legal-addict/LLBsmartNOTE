@@ -1,84 +1,193 @@
-// STEP 1: Generate a unique userId for this browser
-let userId = localStorage.getItem("userId");
-if (!userId) {
-  userId = "user_" + Date.now(); // simple unique ID
-  localStorage.setItem("userId", userId);
-}
+console.log("SCRIPT START");
 
-// STEP 2: Buy note function
-async function buyNote(noteName, price) {
+window.buyNote = async function(noteName, price) {
+
   try {
-    // STEP 2a: Check if user already purchased this note
-    const checkRes = await fetch(`https://backend-kxr2.onrender.com/check-purchase?userId=${userId}&noteName=${encodeURIComponent(noteName)}`);
-    const checkData = await checkRes.json();
-    if (checkData.purchased) {
-      // Already purchased → open note
-      window.location.href = `https://backend-kxr2.onrender.com/notes/${encodeURIComponent(noteName)}.html`;
+
+    if (!noteName || !price) {
+      alert("Invalid note");
       return;
     }
 
-    // STEP 2b: Create order
-    const orderRes = await fetch("https://backend-kxr2.onrender.com/create-order", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ amount: price * 100 }) // Razorpay expects paise
-    });
+    // ASK GMAIL IN POPUP
 
-    if (!orderRes.ok) throw new Error("Order creation failed");
+    const email = prompt(
+      "Enter your Gmail for access:"
+    );
+
+    if (!email) {
+      return;
+    }
+
+    const cleanEmail = email
+      .trim()
+      .toLowerCase();
+
+    const emailRegex =
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(cleanEmail)) {
+      alert("Please enter a valid Gmail");
+      return;
+    }
+
+    // PREVENT DOUBLE CLICK
+
+    if (window.paymentProcessing) {
+      return;
+    }
+
+    window.paymentProcessing = true;
+
+    // CHECK PURCHASE
+
+    const checkRes = await fetch(
+      `https://backend-kxr2.onrender.com/check-purchase?email=${encodeURIComponent(cleanEmail)}&noteName=${encodeURIComponent(noteName)}`
+    );
+
+    if (!checkRes.ok) {
+      throw new Error("Purchase check failed");
+    }
+
+    const checkData = await checkRes.json();
+
+    // ALREADY PURCHASED
+
+    if (checkData.purchased) {
+
+      window.paymentProcessing = false;
+
+      window.location.href =
+        `https://backend-kxr2.onrender.com/notes?email=${encodeURIComponent(cleanEmail)}&noteName=${encodeURIComponent(noteName)}`;
+
+      return;
+    }
+
+    // CREATE ORDER
+
+    const orderRes = await fetch(
+      "https://backend-kxr2.onrender.com/create-order",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          amount: Math.round(Number(price) * 100),
+          email: cleanEmail,
+          noteName
+        })
+      }
+    );
+
+    if (!orderRes.ok) {
+      throw new Error("Order creation failed");
+    }
+
     const orderData = await orderRes.json();
 
-    // STEP 2c: Razorpay options
+    if (!orderData.success || !orderData.order) {
+      throw new Error("Invalid order data");
+    }
+
     const options = {
+
       key: orderData.key,
+
       amount: orderData.order.amount,
+
       currency: "INR",
+
       order_id: orderData.order.id,
-      name: "Legal Addict Notes",
+
+      name: "Legal Addict",
+
       description: noteName,
-      handler: async function (response) {
-        // STEP 2d: Verify payment
-        const verifyRes = await fetch("https://backend-kxr2.onrender.com/verify-payment", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            razorpay_order_id: response.razorpay_order_id,
-            razorpay_payment_id: response.razorpay_payment_id,
-            razorpay_signature: response.razorpay_signature,
-            userId,         // 👈 use this to track user
-            noteName
-          })
-        });
 
-        const verifyData = await verifyRes.json();
+      prefill: {
+        email: cleanEmail
+      },
 
-        if (verifyData.success) {
-          window.location.href = verifyData.url;
-        } else {
-          alert("Payment verification failed.");
+      handler: async function(response) {
+
+        try {
+
+          const verifyRes = await fetch(
+            "https://backend-kxr2.onrender.com/verify-payment",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                razorpay_order_id:
+                  response.razorpay_order_id,
+
+                razorpay_payment_id:
+                  response.razorpay_payment_id,
+
+                razorpay_signature:
+                  response.razorpay_signature,
+
+                email: cleanEmail,
+
+                noteName
+              })
+            }
+          );
+
+          const verifyData =
+            await verifyRes.json();
+
+          window.paymentProcessing = false;
+
+          if (verifyData.success) {
+
+            window.location.href =
+              `https://backend-kxr2.onrender.com/notes?email=${encodeURIComponent(cleanEmail)}&noteName=${encodeURIComponent(noteName)}`;
+
+          } else {
+
+            alert(
+              verifyData.error ||
+              "Payment verification failed"
+            );
+          }
+
+        } catch (err) {
+
+          console.error(err);
+
+          window.paymentProcessing = false;
+
+          alert("Verification failed");
         }
       },
+
       modal: {
-        ondismiss: () => alert("Payment cancelled")
+        ondismiss: function() {
+          window.paymentProcessing = false;
+        }
+      },
+
+      theme: {
+        color: "#3399cc"
       }
     };
 
     const rzp = new Razorpay(options);
+
     rzp.open();
 
-  } catch (error) {
-    console.error("ERROR:", error);
-    alert("Payment failed");
-  }
-}
+  } catch (err) {
 
-// STEP 3: Hide Buy buttons if already purchased
-document.querySelectorAll("button").forEach(async btn => {
-  const noteName = btn.innerText;
-  try {
-    const res = await fetch(`https://backend-kxr2.onrender.com/check-purchase?userId=${userId}&noteName=${encodeURIComponent(noteName)}`);
-    const data = await res.json();
-    if (data.purchased) btn.style.display = "none";
-  } catch (e) {
-    console.error("Check purchase error:", e);
+    console.error("Buy note error:", err);
+
+    window.paymentProcessing = false;
+
+    alert(
+      err.message ||
+      "Something went wrong"
+    );
   }
-});
+};
