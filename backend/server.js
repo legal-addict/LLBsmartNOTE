@@ -10,6 +10,8 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+// Serve CSS, images, and static assets from the repository root
+app.use(express.static(path.join(__dirname, "..")));
 
 app.use((req, res, next) => {
   console.log("REQUEST:", req.method, req.url);
