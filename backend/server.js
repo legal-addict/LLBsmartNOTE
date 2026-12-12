@@ -308,6 +308,121 @@ app.get("/notes", async (req, res) => {
     return res.status(500).json({ error: err.message });
   }
 });
+const BACKEND_URL = "https://onrender.com";
+
+window.buyNote = async function (noteName, priceInRupees = 15) {
+  try {
+    // 1. Get user email
+    let email = localStorage.getItem("userEmail");
+    if (!email) {
+      email = prompt("Enter your email address to access your note:");
+      if (!email || !email.includes("@")) {
+        alert("Please enter a valid email address.");
+        return;
+      }
+      localStorage.setItem("userEmail", email.trim().toLowerCase());
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    const noteUrl = `${BACKEND_URL}/notes?email=${encodeURIComponent(cleanEmail)}&noteName=${encodeURIComponent(noteName)}`;
+
+    // 2. Check if already purchased
+    const checkRes = await fetch(
+      `${BACKEND_URL}/check-purchase?email=${encodeURIComponent(cleanEmail)}&noteName=${encodeURIComponent(noteName)}`
+    );
+
+    if (!checkRes.ok) {
+      throw new Error("Purchase check failed");
+    }
+
+    const checkData = await checkRes.json();
+
+    if (checkData.purchased) {
+      window.location.href = noteUrl;
+      return;
+    }
+
+    // 3. Create Razorpay order (with email & noteName attached)
+    const orderRes = await fetch(`${BACKEND_URL}/create-order`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        amount: Number(priceInRupees) * 100,
+        currency: "INR",
+        email: cleanEmail,
+        noteName: noteName
+      })
+    });
+
+    if (!orderRes.ok) {
+      throw new Error("Order creation failed");
+    }
+
+    const orderData = await orderRes.json();
+
+    // 4. Open Razorpay Checkout with UPI QR & Collect (prevents broken UPI app links)
+    const options = {
+      key: orderData.key,
+      amount: orderData.amount,
+      currency: orderData.currency || "INR",
+      name: "LLB Smart Note",
+      description: noteName,
+      order_id: orderData.id,
+      prefill: {
+        email: cleanEmail
+      },
+      config: {
+        display: {
+          blocks: {
+            upi_block: {
+              name: "Pay via UPI QR or UPI ID",
+              instruments: [
+                { method: "upi", flows: ["qr", "collect"] }
+              ]
+            }
+          },
+          sequence: ["block.upi_block"],
+          preferences: {
+            show_default_blocks: true
+          }
+        }
+      },
+      handler: async function (response) {
+        try {
+          const verifyRes = await fetch(`${BACKEND_URL}/verify-payment`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              email: cleanEmail,
+              noteName: noteName
+            })
+          });
+
+          const verifyData = await verifyRes.json();
+
+          if (verifyData.success) {
+            window.location.href = noteUrl;
+          } else {
+            alert("Payment received! Opening your note...");
+            window.location.href = noteUrl;
+          }
+        } catch (verifyErr) {
+          console.error("Verify error:", verifyErr);
+          window.location.href = noteUrl;
+        }
+      }
+    };
+
+    const rzp = new Razorpay(options);
+    rzp.open();
+  } catch (err) {
+    console.error("Buy note error:", err);
+    alert("Something went wrong: " + err.message);
+  }
+};
 
 // =====================================
 // START SERVER
