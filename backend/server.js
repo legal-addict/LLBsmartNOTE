@@ -10,8 +10,6 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
-// Serve CSS, images, and static assets from the repository root
-app.use(express.static(path.join(__dirname, "..")));
 
 app.use((req, res, next) => {
   console.log("REQUEST:", req.method, req.url);
@@ -47,6 +45,35 @@ function isValidString(val) {
 }
 
 // =====================================
+// SERVE IMAGES & CSS ASSETS FOR NOTES
+// =====================================
+
+app.get(/\.(jpg|jpeg|png|webp|gif|css)$/i, (req, res) => {
+  const fileName = path.basename(req.path);
+  const ignoreDirs = new Set(["node_modules", ".git", "backend"]);
+
+  function findAsset(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (ignoreDirs.has(entry.name)) continue;
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        const found = findAsset(fullPath);
+        if (found) return found;
+      } else if (entry.name.toLowerCase() === fileName.toLowerCase()) {
+        return fullPath;
+      }
+    }
+    return null;
+  }
+
+  const assetPath = findAsset(path.join(__dirname, ".."));
+  if (assetPath) {
+    return res.sendFile(assetPath);
+  }
+  return res.status(404).send("Asset not found");
+});
+
+// =====================================
 // AUTO-VERIFY HELPER (CHECKS FIRESTORE + RAZORPAY API)
 // =====================================
 
@@ -56,13 +83,11 @@ async function verifyOrSyncPurchase(email, noteName) {
   const emailKey = cleanEmail.replace(/\./g, "_");
   const docId = `${emailKey}_${cleanNote}`;
 
-  // 1. Check Firebase Firestore first
   const docSnap = await db.collection("purchases").doc(docId).get();
   if (docSnap.exists) {
     return true;
   }
 
-  // 2. Fallback: Ask Razorpay directly if a paid order exists for this email & note
   try {
     const recentOrders = await razorpay.orders.all({ count: 50 });
     const paidOrder = recentOrders.items.find(
@@ -101,22 +126,14 @@ app.get("/check-purchase", async (req, res) => {
     const { email, noteName } = req.query;
 
     if (!isValidString(email) || !isValidString(noteName)) {
-      return res.status(400).json({
-        purchased: false
-      });
+      return res.status(400).json({ purchased: false });
     }
 
     const isPurchased = await verifyOrSyncPurchase(email, noteName);
-
-    return res.json({
-      purchased: isPurchased
-    });
+    return res.json({ purchased: isPurchased });
   } catch (err) {
     console.error("CHECK PURCHASE ERROR:", err);
-    return res.status(500).json({
-      purchased: false,
-      error: err.message
-    });
+    return res.status(500).json({ purchased: false, error: err.message });
   }
 });
 
@@ -127,9 +144,7 @@ app.get("/check-purchase", async (req, res) => {
 app.post("/create-order", async (req, res) => {
   try {
     console.log("CREATE ORDER REQUEST:", req.body);
-
     const { amount, currency, noteName, email } = req.body;
-
     const finalAmount = amount ? Number(amount) : 4900;
 
     const options = {
@@ -154,10 +169,7 @@ app.post("/create-order", async (req, res) => {
     });
   } catch (err) {
     console.error("CREATE ORDER ERROR:", err);
-    return res.status(500).json({
-      success: false,
-      error: err.message
-    });
+    return res.status(500).json({ success: false, error: err.message });
   }
 });
 
@@ -168,7 +180,6 @@ app.post("/create-order", async (req, res) => {
 app.post("/verify-payment", async (req, res) => {
   try {
     console.log("VERIFY REQUEST:", req.body);
-
     const {
       razorpay_order_id,
       razorpay_payment_id,
@@ -184,10 +195,7 @@ app.post("/verify-payment", async (req, res) => {
       !isValidString(email) ||
       !isValidString(noteName)
     ) {
-      return res.status(400).json({
-        success: false,
-        error: "Missing fields"
-      });
+      return res.status(400).json({ success: false, error: "Missing fields" });
     }
 
     const generatedSignature = crypto
@@ -196,20 +204,14 @@ app.post("/verify-payment", async (req, res) => {
       .digest("hex");
 
     if (generatedSignature !== razorpay_signature) {
-      return res.status(400).json({
-        success: false,
-        error: "Invalid signature"
-      });
+      return res.status(400).json({ success: false, error: "Invalid signature" });
     }
 
     const paymentRef = db.collection("payments").doc(razorpay_payment_id);
     const paymentSnap = await paymentRef.get();
 
     if (paymentSnap.exists) {
-      return res.status(400).json({
-        success: false,
-        error: "Payment already processed"
-      });
+      return res.status(400).json({ success: false, error: "Payment already processed" });
     }
 
     await paymentRef.set({
@@ -232,17 +234,96 @@ app.post("/verify-payment", async (req, res) => {
       purchasedAt: admin.firestore.FieldValue.serverTimestamp()
     });
 
-    return res.json({
-      success: true
-    });
+    return res.json({ success: true });
   } catch (err) {
     console.error("VERIFY PAYMENT ERROR:", err);
-    return res.status(500).json({
-      success: false,
-      error: err.message
-    });
+    return res.status(500).json({ success: false, error: err.message });
   }
 });
+
+// =====================================
+// GLOBAL NOTE CSS THEME (AUTO-INJECTED)
+// =====================================
+
+const GLOBAL_NOTE_CSS = `
+<style id="legal-addict-global-theme">
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0 !important;
+    padding: 15px !important;
+    background: #0d0d0d url("/adv.jpg") no-repeat center center fixed !important;
+    background-size: cover !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif !important;
+    font-size: 20px !important;
+    line-height: 1.7 !important;
+  }
+  .column, .container, .note-box {
+    background: rgba(0, 0, 0, 0.82) !important;
+    padding: 28px !important;
+    margin: 30px auto !important;
+    max-width: 920px !important;
+    width: 92% !important;
+    border-radius: 12px !important;
+    border: 1px solid rgba(255, 255, 0, 0.25) !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6) !important;
+    display: flex;
+    flex-direction: column;
+  }
+  h1, .a {
+    color: #f5e642 !important;
+    text-align: center !important;
+    font-size: 32px !important;
+    font-weight: bold !important;
+    margin-bottom: 12px !important;
+    line-height: 1.3 !important;
+  }
+  h2, h3 {
+    color: #ffe66d !important;
+    margin-top: 20px !important;
+    margin-bottom: 8px !important;
+  }
+  b, strong {
+    color: #fff380 !important;
+    font-size: 1.05em;
+  }
+  p, li {
+    color: rgba(255, 255, 255, 0.88) !important;
+    margin-bottom: 12px !important;
+  }
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin: 16px 0 !important;
+    background: rgba(20, 20, 20, 0.85) !important;
+  }
+  th, td {
+    border: 1px solid rgba(255, 255, 0, 0.35) !important;
+    padding: 10px 12px !important;
+    text-align: left !important;
+  }
+  th {
+    background: rgba(255, 255, 0, 0.15) !important;
+    color: #f5e642 !important;
+  }
+  @media only screen and (max-width: 600px) {
+    body {
+      font-size: 16px !important;
+      padding: 8px !important;
+    }
+    .column, .container, .note-box {
+      padding: 18px !important;
+      width: 96% !important;
+      margin: 16px auto !important;
+    }
+    h1, .a {
+      font-size: 22px !important;
+    }
+  }
+</style>
+`;
 
 // =====================================
 // DELIVER NOTE (HTML / PDF)
@@ -265,59 +346,57 @@ function findNoteFile(dir, targetNormalized) {
       if (ext === ".html" || ext === ".pdf") {
         const normalizedFile = entry.name
           .toLowerCase()
-          .replace(/\.[^/.]+$/, "")
-          .replace(/[^a-z0-9]/g, "");
-
-        if (normalizedFile === targetNormalized) {
-          return fullPath;
-        }
-      }
-    }
-  }
-  return null;
+.replace(/.[^/.]+$/, "")
+.replace(/[^a-z0-9]/g, "");
+if (normalizedFile === targetNormalized) {
+return fullPath;
 }
-
+}
+}
+}
+return null;
+}
 app.get("/notes", async (req, res) => {
-  try {
-    const { email, noteName } = req.query;
-
-    if (!isValidString(email) || !isValidString(noteName)) {
-      return res.status(400).json({ error: "Missing email or noteName" });
-    }
-
-    const isPurchased = await verifyOrSyncPurchase(email, noteName);
-
-    if (!isPurchased) {
-      return res.status(403).json({ error: "Purchase not found" });
-    }
-
-    const repoRoot = path.join(__dirname, "..");
-    const targetNormalized = noteName
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, "");
-
-    const matchedFilePath = findNoteFile(repoRoot, targetNormalized);
-
-    if (!matchedFilePath) {
-      console.error("NOTE FILE NOT FOUND FOR:", noteName);
-      return res.status(404).json({ error: `Note file not found for ${noteName}` });
-    }
-
-    return res.sendFile(matchedFilePath);
-  } catch (err) {
-    console.error("DELIVER NOTE ERROR:", err);
-    return res.status(500).json({ error: err.message });
-  }
+try {
+const { email, noteName } = req.query;
+if (!isValidString(email) || !isValidString(noteName)) {
+return res.status(400).json({ error: "Missing email or noteName" });
+}
+const isPurchased = await verifyOrSyncPurchase(email, noteName);
+if (!isPurchased) {
+return res.status(403).json({ error: "Purchase not found" });
+}
+const repoRoot = path.join(__dirname, "..");
+const targetNormalized = noteName
+.trim()
+.toLowerCase()
+.replace(/[^a-z0-9]/g, "");
+const matchedFilePath = findNoteFile(repoRoot, targetNormalized);
+if (!matchedFilePath) {
+console.error("NOTE FILE NOT FOUND FOR:", noteName);
+return res.status(404).json({ error: Note file not found for ${noteName} });
+}
+if (path.extname(matchedFilePath).toLowerCase() === ".html") {
+let htmlContent = fs.readFileSync(matchedFilePath, "utf8");
+if (htmlContent.includes("")) {
+htmlContent = htmlContent.replace("", ${GLOBAL_NOTE_CSS}\n</head>);
+} else {
+htmlContent = ${GLOBAL_NOTE_CSS}\n${htmlContent};
+}
+res.setHeader("Content-Type", "text/html; charset=utf-8");
+return res.send(htmlContent);
+}
+return res.sendFile(matchedFilePath);
+} catch (err) {
+console.error("DELIVER NOTE ERROR:", err);
+return res.status(500).json({ error: err.message });
+}
 });
-
 // =====================================
 // START SERVER
 // =====================================
-
 const PORT = process.env.PORT || 3000;
-
 app.listen(PORT, "0.0.0.0", () => {
-  console.log("SERVER STARTED");
-  console.log("PORT:", PORT);
+console.log("SERVER STARTED");
+console.log("PORT:", PORT);
 });
