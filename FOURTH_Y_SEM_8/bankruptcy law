@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LLB Curriculum Overview </title><style>
+  <title>LLB Curriculum Overview </title>
+<style>
     body {
       margin: 10px;
       background: url(adv.jpg) no-repeat center center fixed;
@@ -49,7 +50,6 @@
       }
     }
   </style>
-
 </head>
 <body><div class="column">
  <h1 class="a">BLS LLB 4year sem 8/ <br>LLB 2year SEM 4<br>BANKRUPTCY LAWS(SMART NOTE)</div></h1> 
