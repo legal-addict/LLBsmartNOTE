@@ -1933,6 +1933,34 @@ document.addEventListener("keydown", e => {
     alert("Printing is disabled on this page!");
   }
 });
+// 1. Blur & hide immediately when Chrome's 3-dot Share menu opens or user switches apps
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    document.body.style.filter = "blur(20px)";
+  } else {
+    document.body.style.filter = "none";
+  }
+});
+
+// 2. Block shared links from opening on another person's phone
+(function verifyBuyerDevice() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlEmail = (urlParams.get("email") || "").trim().toLowerCase();
+  const deviceEmail = (localStorage.getItem("legalAddictEmail") || "").trim().toLowerCase();
+
+  // If opened via a shared link on a device without the buyer's saved Gmail, lock & blur the screen
+  if (urlEmail && deviceEmail !== urlEmail) {
+    document.body.style.filter = "blur(20px)";
+    document.body.style.pointerEvents = "none";
+    alert("Access Denied: This note link was shared from another device. Please purchase on your own device.");
+    window.location.href = "https://github.io";
+  }
+})();
+
+// 3. Hide content completely if someone tries to print or save as PDF
+const printBlockStyle = document.createElement("style");
+printBlockStyle.innerHTML = "@media print { body { display: none !important; } }";
+document.head.appendChild(printBlockStyle);
 
 
 </script>
