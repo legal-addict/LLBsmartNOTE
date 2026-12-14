@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LLB Curriculum Overview </title>
+
+  <!-- Ensures adv.jpg background & dark card styling always load -->
+  <style>
+    body {
+      margin: 10px;
+      background: url(adv.jpg) no-repeat center center fixed;
+      background-size: cover;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 22px;
+      font-family: Arial, sans-serif;
+    }
+
+    .column {
+      background: rgba(0, 0, 0, 0.78);
+      padding: 20px;
+      margin: 40px auto;
+      max-width: 900px;
+      width: 90%;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .a, h1 {
+      color: rgba(255, 255, 0, 0.85);
+      text-align: center;
+      font-size: 40px;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    @media only screen and (max-width: 455px) {
+      body {
+        font-size: 15px;
+        line-height: 1.5;
+        padding: 5px;
+      }
+      .column {
+        padding: 15px;
+        width: 95%;
+        margin: 20px auto;
+      }
+      .a, h1 {
+        font-size: 20px;
+        margin-bottom: 3px;
+      }
+    }
+  </style>
+</head>
+<body><div class="column">
+ <h1 class ="a">BLS LLB 4y sem 8/llb 2y SEM 4<br>DRAFTING AND PLEADING AND CONVEYANCING II(SMART NOTE)</div></h1>
+<div class="column"> <h1 class ="a"><br>MODULE - 1 <br>1.1 Sale Deed  </h1>
+
+-<b>Meaning:</b><br>
+A Sale Deed is a legal document that transfers ownership of property from seller to buyer.<br><br>
+
+Main Purpose:</b><br>
+To prove that the buyer is the new owner after paying the price.<br>
+SALE DEED<br><br>
+
+This Sale Deed is made on this ___ day of ______, 20__ between Mr./Ms. [Seller Name], S/o / D/o [Father's Name], residing at [Seller Address] (hereinafter called the "Seller") and Mr./Ms. [Buyer Name], S/o / D/o [Father's Name], residing at [Buyer Address] (hereinafter called the "Buyer").<br><br>
+
+The Seller is the lawful owner of the property situated at [Full Property Address].<br><br>
+
+The Seller agrees to sell and the Buyer agrees to purchase the said property for a total consideration of Rs. ______ (Rupees ______ only). The Buyer has paid Rs. ______ as advance and the balance amount is paid at the time of execution.<br><br>
+
+The Seller hereby transfers all rights, title, and interest in the property to the Buyer and confirms that the property is free from any encumbrances or legal disputes.<br><br>
+
+The Buyer shall enjoy peaceful possession of the property from the date of execution of this deed.<br><br>
+
+IN WITNESS WHEREOF, both parties have signed this deed on the date mentioned above.<br><br>
+
+Seller Signature: __________<br>
+Buyer Signature: __________<br><br>
+
+Witness 1: __________<br>
+Witness 2: __________
+
+<h1 class ="a">1.2 MORTGAGE DEED </h1>
+
+-<b>Meaning:</b><br>
+A Mortgage Deed is a legal document where a borrower gives property as security to a lender for a loan.<br><br>
+
+<b>In Simple Words:</b><br>
+Loan taken + Property given as security = Mortgage<br><br>
+MORTGAGE DEED<br><br>
+
+This Mortgage Deed is made on this ___ day of ______, 20__ between Mr./Ms. [Mortgagor Name], S/o / D/o [Father's Name], residing at [Address] (hereinafter called the "Mortgagor") and Mr./Ms. [Mortgagee Name], S/o / D/o [Father's Name], residing at [Address] (hereinafter called the "Mortgagee").<br><br>
+
+The Mortgagor is the lawful owner of the property situated at [Full Property Address].<br><br>
+
+The Mortgagor has borrowed a sum of Rs. ______ (Rupees ______ only) from the Mortgagee and agrees to mortgage the said property as security for repayment of the loan.<br><br>
+
+The Mortgagor agrees to repay the loan amount with interest at the rate of ___% per annum on or before ______.<br><br>
+
+In case of default in repayment, the Mortgagee shall have the right to enforce the mortgage and recover the dues as per law.<br><br>
+
+The Mortgagor confirms that the property is free from all encumbrances and legal disputes.<br><br>
+
+IN WITNESS WHEREOF, both parties have signed this deed on the date mentioned above.<br><br>
+
+Mortgagor Signature: __________<br>
+Mortgagee Signature: __________<br><br>
+
+Witness 1: __________<br>
+Witness 2: __________
+
+<h1 class ="a">1.3 Lease deed, Leave and License Agreement  </h1>
+
+<b>Meaning:</b><br>
+Lease Deed = A legal agreement where owner gives property on rent for a fixed time.<br><br>
+
+<b>In Simple Words:</b><br>
+Rent agreement for long time with legal rights<br><br>
+
+LEASE DEED<br><br>
+
+This Lease Deed is made on this ___ day of ______, 20__ between Mr./Ms. [Lessor Name], residing at [Address] (hereinafter called the "Lessor") and Mr./Ms. [Lessee Name], residing at [Address] (hereinafter called the "Lessee").<br><br>
+
+The Lessor hereby leases the property situated at [Full Property Address] to the Lessee for a period of ___ months/years starting from ______.<br><br>
+
+The Lessee agrees to pay a monthly rent of Rs. ______ payable on or before the ___ day of each month.<br><br>
+
+The Lessee shall use the property only for ______ purpose and shall maintain it in good condition.<br><br>
+
+The Lessee shall not sublet the property without prior consent of the Lessor.<br><br>
+
+Either party may terminate this lease by giving ___ days notice.<br><br>
+
+IN WITNESS WHEREOF, both parties have signed this deed on the date mentioned above.<br><br>
+
+Lessor Signature: __________<br>
+Lessee Signature: __________<br><br>
+
+Witness 1: __________<br>
+Witness 2: __________
+
+<h1 class ="a">1.4 Exchange Deed </h1>
+
+
+<b>Meaning:</b><br>
+Exchange Deed = A legal document where two people swap their properties.<br><br>
+
+<b>In Simple Words:</b><br>
+Property A ↔ Property B (no money or very little money)<br><br>
+
+<b>Main Idea:</b><br>
+Instead of selling, both parties give their properties to each other<br><br>
+EXCHANGE DEED<br><br>
+
+This Exchange Deed is made on this ___ day of ______, 20__ between Mr./Ms. [Party A Name], residing at [Address] (hereinafter called "Party A") and Mr./Ms. [Party B Name], residing at [Address] (hereinafter called "Party B").<br><br>
+
+Party A is the lawful owner of the property situated at [Property A Address] and Party B is the lawful owner of the property situated at [Property B Address].<br><br>
+
+The parties have mutually agreed to exchange their respective properties.<br><br>
+
+Party A hereby transfers all rights, title, and interest in Property A to Party B, and Party B hereby transfers all rights, title, and interest in Property B to Party A.<br><br>
+
+Both parties confirm that their respective properties are free from all encumbrances, charges, and legal disputes.<br><br>
+
+Each party shall hereafter enjoy peaceful possession of the property received in exchange.<br><br>
+
+IN WITNESS WHEREOF, both parties have signed this deed on the date mentioned above.<br><br>
+
+Party A Signature: __________<br>
+Party B Signature: __________<br><br>
+
+Witness 1: __________<br>
+Witness 2: __________
+<h1 class ="a">1.5 Gift Deed </h1>
+
+<b>Meaning:</b><br>
+Gift Deed = A legal document where a person gives property to another person without taking money.<br><br>
+
+<b>In Simple Words:</b><br>
+Giving property freely = Gift<br><br>
+GIFT DEED<br><br>
+
+This Gift Deed is made on this ___ day of ______, 20__ between Mr./Ms. [Donor Name], residing at [Address] (hereinafter called the "Donor") and Mr./Ms. [Donee Name], residing at [Address] (hereinafter called the "Donee").<br><br>
+
+The Donor is the lawful owner of the property situated at [Full Property Address].<br><br>
+
+The Donor, out of natural love and affection, hereby voluntarily gifts the said property to the Donee without any monetary consideration.<br><br>
+
+The Donor hereby transfers all rights, title, and interest in the property to the Donee.<br><br>
+
+The Donee hereby accepts the gift and agrees to take possession of the property.<br><br>
+
+The Donor confirms that the property is free from all encumbrances and legal disputes.<br><br>
+
+IN WITNESS WHEREOF, both parties have signed this deed on the date mentioned above.<br><br>
+
+Donor Signature: __________<br>
+Donee Signature: __________<br><br>
+
+Witness 1: __________<br>
+Witness 2: __________
+
+<h1 class ="a">1.6 Trust Deed </h1>
+
+<b>Meaning:</b><br>
+Trust Deed = A legal document where a person gives property to another person to manage it for someone else's benefit.<br><br>
+
+<b>In Simple Words:</b><br>
+One person gives property → Another manages it → For benefit of third person<br><br>
+
+<b>Main Points:</b><br>
+- Property is transferred to trustee<br>
+- Trustee must act honestly<br>
+- Used for family, charity, etc.<br>
+- Written in Trust Deed<br><br>
+TRUST DEED<br><br>
+
+This Trust Deed is made on this ___ day of ______, 20__ by Mr./Ms. [Settlor Name], residing at [Address] (hereinafter called the "Settlor").<br><br>
+
+WHEREAS the Settlor desires to create a Trust for the benefit of [Beneficiary Name / Purpose].<br><br>
+
+The Settlor hereby transfers a sum/property of [Details of Trust Property] to the Trustees.<br><br>
+
+Mr./Ms. [Trustee Name(s)] are hereby appointed as Trustees of the Trust.<br><br>
+
+The Trustees shall hold and manage the Trust property for the benefit of the beneficiaries and in accordance with the objectives of the Trust.<br><br>
+
+The Trustees shall have the power to manage, invest, and utilize the Trust property for the said purpose.<br><br>
+
+The Trust shall be known as "[Trust Name]".<br><br>
+
+IN WITNESS WHEREOF, the Settlor and Trustees have signed this deed on the date mentioned above.<br><br>
+
+Settlor Signature: __________<br>
+Trustee Signature(s): __________<br><br>
+
+Witness 1: __________<br>
+Witness 2: __________
+
+<h1 class="a">Registration of Documents - Sections 17, 18, Indian Registration Act, 1908</h1>
+
+REGISTRATION OF DOCUMENTS – SECTIONS 17 & 18<br>
+INDIAN REGISTRATION ACT, 1908<br><br>
+
+SECTION 17 – COMPULSORY REGISTRATION<br><br>
+
+This section provides that certain documents must be compulsorily registered.<br><br>
+
+The following documents require compulsory registration:<br><br>
+
+1. Gift of immovable property.<br>
+2. Non-testamentary instruments creating, declaring, assigning, limiting or extinguishing rights in immovable property worth Rs. 100 or more.<br>
+3. Lease of immovable property for a period exceeding 12 months.<br>
+4. Contracts to transfer immovable property (as per applicable amendments).<br><br>
+
+Effect of non-registration:<br>
+Such documents are inadmissible in evidence and do not create legal rights.<br><br>
+
+------------------------------------------------------------<br><br>
+
+SECTION 18 – OPTIONAL REGISTRATION<br><br>
+
+This section deals with documents for which registration is optional.<br><br>
+
+Examples include:<br><br>
+
+1. Wills.<br>
+2. Lease of immovable property for less than 12 months.<br>
+3. Documents relating to movable property.<br>
+4. Instruments not affecting immovable property rights.<br><br>
+
+Effect:<br>
+Such documents may be registered if parties choose, but non-registration does not invalidate them.<br><br>
+
+------------------------------------------------------------<br><br>
+
+CONCLUSION:<br><br>
+
+Section 17 ensures compulsory registration of important property documents to prevent fraud, while Section 18 allows optional registration for less significant transactions.<br>
+
+<h1 class ="a">1.8 Partnership Deed </h1>
+
+<b>Meaning:</b><br>
+Partnership Deed = A written agreement between two or more persons who agree to run a business together and share profits and losses.<br><br>
+
+<b>In Simple Words:</b><br>
+Business together + Sharing profit & loss = Partnership<br><br>
+PARTNERSHIP DEED<br><br>
+
+This Partnership Deed is made on this ___ day of ______, 20__ between Mr./Ms. [Partner 1 Name] and Mr./Ms. [Partner 2 Name], residing at [Addresses] (hereinafter collectively called the "Partners").<br><br>
+
+The Partners have agreed to carry on the business of [Nature of Business] under the name and style of "[Firm Name]".<br><br>
+
+The principal place of business shall be at [Business Address].<br><br>
+
+The capital of the firm shall be Rs. ______ contributed by the Partners in the following ratio: [Details].<br><br>
+
+The profits and losses of the firm shall be shared among the Partners in the ratio of ______.<br><br>
+
+The Partners shall actively participate in the business and maintain proper accounts.<br><br>
+
+The firm shall commence from ______ and shall continue until terminated by mutual consent.<br><br>
+
+Any dispute between the Partners shall be resolved mutually or as per law.<br><br>
+
+IN WITNESS WHEREOF, the Partners have signed this deed on the date mentioned above.<br><br>
+
+Partner 1 Signature: __________<br>
+Partner 2 Signature: __________<br><br>
+
+Witness 1: __________<br>
+Witness 2: __________
+
+<h1 class ="a">Module II <br> 2.1 Matrimonial Petitions- Divorce Petitions, Mutual Consent Divorce Petitions </h1>
+
+<b>Meaning:</b><br>
+Matrimonial Petition = A legal application filed in court for marriage-related matters like divorce, separation, etc.<br><br>
+DIVORCE PETITION<br><br>
+
+In the Court of ______<br><br>
+
+Petitioner: Mr./Ms. [Name]<br>
+Respondent: Mr./Ms. [Name]<br><br>
+
+The Petitioner respectfully submits as follows:<br><br>
+
+1. The marriage between the Petitioner and Respondent was solemnized on ______ at ______.<br><br>
+
+2. After marriage, the parties lived together at ______.<br><br>
+
+3. Due to [cruelty/desertion/other grounds], the Petitioner is unable to live with the Respondent.<br><br>
+
+4. There is no possibility of reconciliation between the parties.<br><br>
+
+PRAYER<br><br>
+
+The Petitioner prays that this Hon’ble Court may be pleased to:<br>
+(a) Grant a decree of divorce dissolving the marriage;<br>
+(b) Pass any other order deemed fit.<br><br>
+
+Petitioner Signature: __________<br>
+Date: ______<br>
+Place: ______
+
+<h1 class ="a">2.2 Application for Maintenance  </h1>
+
+<b>Meaning:</b><br>
+Application for Maintenance = A legal request filed in court asking for financial support from a spouse or family member.<br><br>
+
+<b>In Simple Words:</b><br>
+When a person cannot maintain themselves, they ask the court for money (maintenance).<br><br>
+APPLICATION FOR MAINTENANCE<br><br>
+
+In the Court of ______<br><br>
+
+Applicant: Mr./Ms. [Name]<br>
+Respondent: Mr./Ms. [Name]<br><br>
+
+The Applicant respectfully submits as follows:<br><br>
+
+1. The Applicant is the legally wedded spouse / dependent of the Respondent.<br><br>
+
+2. The Respondent has neglected / refused to maintain the Applicant.<br><br>
+
+3. The Applicant has no sufficient means to maintain himself/herself.<br><br>
+
+4. The Respondent has sufficient income and means to provide maintenance.<br><br>
+
+PRAYER<br><br>
+
+The Applicant prays that this Hon’ble Court may be pleased to:<br>
+(a) Grant maintenance of Rs. ______ per month to the Applicant;<br>
+(b) Pass any other order deemed fit.<br><br>
+
+Applicant Signature: __________<br><br>
+
+Date: ______<br>
+Place: ______
+
+<h1 class ="a">2.3 Application for Custody </h1>
+
+<b>Meaning:</b><br>
+Application for Custody = A legal request filed in court asking for the custody (care and control) of a child.<br><br>
+
+<b>In Simple Words:</b><br>
+A parent asks the court: “Please allow me to take care of my child.”<br><br>
+APPLICATION FOR CUSTODY OF CHILD<br><br>
+
+In the Court of ______<br><br>
+
+Applicant: Mr./Ms. [Name]<br>
+Respondent: Mr./Ms. [Name]<br><br>
+
+The Applicant respectfully submits as follows:<br><br>
+
+1. The Applicant is the natural / legal parent of the minor child [Child Name], aged ___ years.<br><br>
+
+2. The Respondent is currently having custody of the said minor child.<br><br>
+
+3. It is in the welfare and best interest of the child that custody be granted to the Applicant.<br><br>
+
+4. The Applicant is financially and emotionally capable of taking proper care of the child.<br><br>
+
+5. The Respondent is not properly caring for the welfare and upbringing of the child.<br><br>
+
+PRAYER<br><br>
+
+The Applicant prays that this Hon’ble Court may be pleased to:<br>
+(a) Grant permanent / interim custody of the minor child to the Applicant;<br>
+(b) Pass any other order deemed fit in the interest of justice.<br><br>
+
+Applicant Signature: __________<br><br>
+
+Date: ______<br>
+Place: ______
+
+<h1 class ="a">2.4 Pleadings for restitution of conjugal rights  </h1>
+
+<b>Meaning:</b><br>
+Restitution of Conjugal Rights = A legal request filed in court asking a spouse to return and live together with the other spouse.<br><br>
+PETITION FOR RESTITUTION OF CONJUGAL RIGHTS<br><br>
+
+In the Court of ______<br><br>
+
+Petitioner: Mr./Ms. [Name]<br>
+Respondent: Mr./Ms. [Name]<br><br>
+
+The Petitioner respectfully submits as follows:<br><br>
+
+1. The marriage between the Petitioner and Respondent was solemnized on ______ at ______ according to ______ rites and customs.<br><br>
+
+2. After marriage, the parties lived together at ______ as husband and wife.<br><br>
+
+3. The Respondent has withdrawn from the society of the Petitioner without any reasonable cause since ______.<br><br>
+
+4. Despite repeated requests, the Respondent has refused to resume cohabitation with the Petitioner.<br><br>
+
+5. There is no lawful ground for such withdrawal and the Respondent is liable to restore conjugal rights to the Petitioner.<br><br>
+
+PRAYER<br><br>
+
+The Petitioner therefore prays that this Hon’ble Court may be pleased to:<br>
+(a) Pass a decree for restitution of conjugal rights in favour of the Petitioner;<br>
+(b) Pass any other order deemed fit in the interest of justice.<br><br>
+
+Petitioner Signature: __________<br><br>
+
+Date: ______<br>
+Place: ______
+
+<h1 class ="a">2.5 Nullity of marriage </h1>
+
+<b>Meaning:</b><br>
+Nullity of Marriage = A legal declaration by court that a marriage is invalid (void) from the beginning.<br><br>
+
+<b>In Simple Words:</b><br>
+Marriage is treated as if it never existed<br><br>
+PETITION FOR NULLITY OF MARRIAGE<br><br>
+
+In the Court of ______<br><br>
+
+Petitioner: Mr./Ms. [Name]<br>
+Respondent: Mr./Ms. [Name]<br><br>
+
+The Petitioner respectfully submits as follows:<br><br>
+
+1. The marriage between the Petitioner and Respondent was solemnized on ______ at ______ according to ______ rites and customs.<br><br>
+
+2. The said marriage is null and void / voidable on the following grounds:<br>
+   (a) [Bigamy / Existing spouse alive]<br>
+   (b) [Lack of consent / fraud / force]<br>
+   (c) [Impotency / incapacity / prohibited relationship]<br><br>
+
+3. The Petitioner was not aware of the above facts at the time of marriage / consent was obtained by fraud or coercion (as applicable).<br><br>
+
+4. The parties have not lived together as husband and wife / have separated since ______.<br><br>
+
+PRAYER<br><br>
+
+The Petitioner prays that this Hon’ble Court may be pleased to:<br>
+(a) Declare the marriage between the Petitioner and Respondent as null and void;<br>
+(b) Grant a decree of annulment of marriage;<br>
+(c) Pass any other order deemed fit in the interest of justice.<br><br>
+
+Petitioner Signature: __________<br><br>
+
+Date: ______<br>
+Place: ______
+
+<h1 class ="a">Module III <br>3.1. Limited Liability Partnership Deed </h1>
+
+<b>Meaning:</b><br>
+LLP Deed = A legal agreement between partners who run a business with limited liability protection.<br><br>
+
+<b>Main Idea:</b><br>
+Partners manage business together, but their personal assets are protected from business losses<br><br>
+LIMITED LIABILITY PARTNERSHIP (LLP) DEED<br><br>
+
+This LLP Deed is made on this ___ day of ______, 20__ between:<br>
+1. Mr./Ms. [Partner 1 Name], residing at [Address]<br>
+2. Mr./Ms. [Partner 2 Name], residing at [Address]<br><br>
+
+WHEREAS the parties desire to form a Limited Liability Partnership under the name and style of "[LLP Name]" in accordance with the Limited Liability Partnership Act, 2008.<br><br>
+
+NOW THIS DEED WITNESSETH AS FOLLOWS:<br><br>
+
+1. NAME OF LLP: The name of the LLP shall be "[LLP Name]".<br><br>
+
+2. REGISTERED OFFICE: The registered office shall be situated at [Address].<br><br>
+
+3. BUSINESS: The LLP shall carry on the business of [Nature of Business].<br><br>
+
+4. CAPITAL CONTRIBUTION: The partners shall contribute capital in the following ratio:<br>
+   Partner 1: Rs. ______<br>
+   Partner 2: Rs. ______<br><br>
+
+5. PROFIT SHARING: Profits and losses shall be shared in the ratio of ______.<br><br>
+
+6. DESIGNATED PARTNER: Mr./Ms. [Name] shall act as Designated Partner responsible for compliance under law.<br><br>
+
+7. MANAGEMENT: The LLP shall be managed jointly by the partners as per mutual agreement.<br><br>
+
+8. LIABILITY: The liability of the partners shall be limited to their agreed contribution as per LLP Act, 2008.<br><br>
+
+9. BANK ACCOUNT: The LLP shall maintain a bank account in its name and operated jointly/severally as decided.<br><br>
+
+10. DURATION: The LLP shall continue until dissolved as per law or mutual consent.<br><br>
+
+IN WITNESS WHEREOF, the partners have signed this deed on the date mentioned above.<br><br>
+
+Partner 1 Signature: __________<br>
+Partner 2 Signature: __________<br><br>
+
+Witness 1: __________<br>
+Witness 2: __________
+
+<h1 class ="a">3.2 Petitions for winding up a company under Companies Act 2013 </h1>
+
+<b>Meaning:</b><br>
+Winding up = Legal process of closing a company and selling its assets to pay debts.<br><br>
+
+<b>In Simple Words:</b><br>
+Company closes → Assets sold → Debts paid → Remaining money (if any) distributed<br><br>
+PETITION FOR WINDING UP OF A COMPANY<br><br>
+
+In the National Company Law Tribunal (NCLT) at ______<br><br>
+
+Petitioner: [Name of Petitioner]<br>
+Respondent Company: [Company Name] (CIN: ______)<br><br>
+
+The Petitioner respectfully submits as follows:<br><br>
+
+1. The Respondent Company, namely [Company Name], was incorporated on ______ under the Companies Act, 2013 and has its registered office at [Address].<br><br>
+
+2. The Petitioner is a [creditor/shareholder/contributor] of the Respondent Company.<br><br>
+
+3. The Company is unable to pay its debts / has failed to commence or carry on business / is acting against the interests of shareholders and public interest (select appropriate ground).<br><br>
+
+4. The Company has defaulted in payment of debts amounting to Rs. ______ despite repeated demands.<br><br>
+
+5. It is just and equitable that the Company be wound up under the provisions of the Companies Act, 2013.<br><br>
+
+GROUNDS FOR WINDING UP:<br>
+(a) Inability to pay debts<br>
+(b) Mismanagement or oppression<br>
+(c) Failure to comply with statutory obligations<br><br>
+
+PRAYER<br><br>
+
+The Petitioner therefore prays that this Hon’ble Tribunal may be pleased to:<br>
+(a) Order winding up of the Respondent Company under the Companies Act, 2013;<br>
+(b) Appoint an Official Liquidator;<br>
+(c) Pass such other orders as deemed fit in the interest of justice.<br><br>
+
+Petitioner Signature: __________<br><br>
+
+Date: ______<br>
+Place: ______
+
+<h1 class ="a">3.3 Draft Notice for Annual General Meeting and Special General Meeting </h1>
+
+<b>Meaning of Notice:</b><br>
+Notice = An official written intimation sent to members informing them about a meeting.<br><br>
+
+<b>In Simple Words:</b><br>
+Notice tells members when, where, and why the meeting is held<br><br>
+NOTICE OF ANNUAL GENERAL MEETING<br><br>
+
+Notice is hereby given that the Annual General Meeting (AGM) of [Company Name] will be held on ______ (date) at ______ (time) at [venue/address] to transact the following business:<br><br>
+
+ORDINARY BUSINESS:<br>
+1. To receive, consider and adopt the Audited Financial Statements for the year ended ______.<br>
+2. To declare dividend (if any).<br>
+3. To appoint/re-appoint Directors retiring by rotation.<br>
+4. To appoint Auditors and fix their remuneration.<br><br>
+
+SPECIAL BUSINESS (if any):<br>
+1. ___________________________<br><br>
+
+By Order of the Board<br>
+For [Company Name]<br><br>
+
+Director/Company Secretary: __________<br><br>
+
+Date: ______<br>
+Place: ______
+
+<h1 class ="a">3.4 Legal Notice for Defective Goods </h1>
+
+<b>Meaning:</b><br>
+Legal Notice for Defective Goods = A formal written notice sent to a seller or company when goods purchased are defective or faulty.<br><br>
+
+<b>In Simple Words:</b><br>
+Buyer complains officially and asks for replacement, repair, or refund<br><br>
+LEGAL NOTICE FOR DEFECTIVE GOODS<br><br>
+
+From:<br>
+[Your Name]<br>
+[Your Address]<br><br>
+
+To:<br>
+[Seller/Company Name]<br>
+[Address]<br><br>
+
+Subject: Legal Notice for supply of defective goods<br><br>
+
+Sir/Madam,<br><br>
+
+Under instructions from and on behalf of my client, I hereby serve you the following legal notice:<br><br>
+
+1. My client purchased [details of goods] from you on ______ for Rs. ______ vide invoice/bill no. ______.<br><br>
+
+2. The said goods were found to be defective/damaged/not in accordance with the agreed specifications.<br><br>
+
+3. Despite repeated complaints, you have failed to replace or repair the defective goods or refund the amount.<br><br>
+
+4. Your act amounts to deficiency in service and unfair trade practice under applicable laws.<br><br>
+
+Therefore, I hereby call upon you to:<br>
+(a) Replace the defective goods OR refund the amount of Rs. ______<br>
+(b) Pay compensation for loss and mental harassment within 15 days of receipt of this notice.<br><br>
+
+Failing which, my client shall be constrained to initiate appropriate legal proceedings against you at your risk as to cost and consequences.<br><br>
+
+Yours faithfully,<br>
+[Advocate Name]<br>
+(Signature)<br><br>
+
+Date: ______<br>
+Place: ______
+
+<h1 class ="a">3.5 Application for Corporate insolvency resolution under IBC 2016 </h1>
+
+<b>Meaning:</b><br>
+Corporate Insolvency Resolution Application = A request filed before the Tribunal to resolve insolvency (financial failure) of a company.<br><br>
+
+<b>Law:</b><br>
+Insolvency and Bankruptcy Code, 2016 (IBC)<br><br>
+
+<b>In Simple Words:</b><br>
+When a company cannot pay its debts, a case is filed to find a solution like restructuring, repayment plan, or liquidation.<br><br>
+APPLICATION FOR INITIATION OF CORPORATE INSOLVENCY RESOLUTION PROCESS (CIRP)<br><br>
+
+In the National Company Law Tribunal (NCLT) at ______<br><br>
+
+Applicant: [Name of Financial Creditor / Operational Creditor]<br>
+Respondent: [Corporate Debtor Company Name] (CIN: ______)<br><br>
+
+The Applicant respectfully submits as follows:<br><br>
+
+1. The Respondent Company, [Company Name], is a registered company having its registered office at [Address].<br><br>
+
+2. The Applicant is a Financial Creditor / Operational Creditor of the Respondent Company.<br><br>
+
+3. The Respondent has committed default in repayment of debt amounting to Rs. ______ which became due on ______.<br><br>
+
+4. Despite repeated demands, the Respondent has failed to make payment of the outstanding debt.<br><br>
+
+5. The present application is being filed under Section 7 / Section 9 of the Insolvency and Bankruptcy Code, 2016 (as applicable).<br><br>
+
+6. The debt is due, payable, and has not been disputed / is supported by documents enclosed herewith.<br><br>
+
+PRAYER<br><br>
+
+The Applicant therefore prays that this Hon’ble Tribunal may be pleased to:<br>
+(a) Admit this application and initiate Corporate Insolvency Resolution Process against the Respondent Company;<br>
+(b) Appoint an Interim Resolution Professional;<br>
+(c) Declare moratorium under Section 14 of the IBC, 2016;<br>
+(d) Pass any other order deemed fit in the interest of justice.<br><br>
+
+Applicant Signature: __________<br><br>
+
+Date: ______<br>
+Place: ______
+
+<h1 class ="a">Module IV <br>4.1 Will and Codicil </h1>
+
+<b>Meaning:</b><br>
+A Will is a legal document where a person decides how their property will be distributed after their death.<br><br>
+
+<b>In Simple Words:</b><br>
+“After my death, my property will go to these persons”<br><br>
+
+<b>2. CODICIL</b><br><br>
+
+<b>Meaning:</b><br>
+Codicil = A document used to make small changes or additions to an existing Will<br><br>
+
+<b>In Simple Words:</b><br>
+Update or modify a Will without making a new one<br><br>
+
+<b>Purpose:</b><br>WILL<br><br>
+
+I, Mr./Ms. [Testator Name], S/o / D/o [Father's Name], residing at [Address], hereby declare this to be my last Will and Testament.<br><br>
+
+1. I am of sound mind and making this Will voluntarily without any coercion.<br><br>
+
+2. I hereby revoke all previous Wills and Codicils made by me, if any.<br><br>
+
+3. I appoint Mr./Ms. [Executor Name] as the Executor of this Will.<br><br>
+
+4. I bequeath my property as follows:<br>
+   (a) [Property/Asset 1] to [Beneficiary Name]<br>
+   (b) [Property/Asset 2] to [Beneficiary Name]<br><br>
+
+5. All my remaining movable and immovable properties shall go to [Beneficiary Name].<br><br>
+
+IN WITNESS WHEREOF, I have signed this Will on this ___ day of ______, 20__.<br><br>
+
+Testator Signature: __________<br><br>
+
+Witness 1: __________<br>
+Witness 2: __________<br><br>
+
+Place: ______<br>
+Date: ______
+
+<h1 class="a">4.2 Application for Heirship Certificate</h1>
+
+APPLICATION FOR HEIRSHIP CERTIFICATE<br><br>
+
+In the Court of ______ / Before the Competent Authority<br><br>
+
+Applicant: Mr./Ms. [Name], residing at [Address]<br><br>
+
+In the matter of late Mr./Ms. [Deceased Name], who died on ______ at ______.<br><br>
+
+The Applicant respectfully submits as follows:<br><br>
+
+1. The deceased, late [Name], was ordinarily residing at [Address] at the time of death.<br><br>
+
+2. The deceased died intestate (without leaving any Will) on ______.<br><br>
+
+3. The Applicant is the legal heir of the deceased being [relationship – son/daughter/spouse etc.].<br><br>
+
+4. The legal heirs of the deceased are as follows:<br>
+   (a) [Name & relation]<br>
+   (b) [Name & relation]<br>
+   (c) [Name & relation]<br><br>
+
+5. The Applicant requires a Heirship Certificate for the purpose of claiming and managing the assets of the deceased, including property, bank accounts, and other benefits.<br><br>
+
+PRAYER<br><br>
+
+The Applicant therefore prays that this Hon’ble Court / Authority may be pleased to:<br>
+(a) Issue a Legal Heirship Certificate in favour of the Applicant and other legal heirs;<br>
+(b) Pass any other order deemed fit in the interest of justice.<br><br>
+
+Applicant Signature: __________<br><br>
+
+Date: ______<br>
+Place: ______
+
+<h1 class ="a">4.3 Testamentary Petition for Succession Certificate (Probate) </h1>
+
+<b>Meaning:</b><br>
+Probate = A legal certificate issued by the court confirming that a Will is genuine and valid.<br><br>
+TESTAMENTARY PETITION FOR PROBATE / SUCCESSION CERTIFICATE<br><br>
+
+In the Court of ______ (District Judge / High Court)<br><br>
+
+Petitioner: Mr./Ms. [Name], residing at [Address]<br><br>
+
+In the matter of the estate of late Mr./Ms. [Deceased Name], who died on ______ at ______.<br><br>
+
+The Petitioner respectfully submits as follows:<br><br>
+
+1. The deceased, late [Name],  left a valid Will dated ______ at ______.<br><br>
+
+2. The deceased was ordinarily residing at [Address] at the time of death.<br><br>
+
+3. The Petitioner is the legal heir / executor under the Will of the deceased.<br><br>
+
+4. The deceased has left movable/immovable properties as follows:<br>
+   (a) Bank deposits: Rs. ______<br>
+   (b) Property details: ______<br>
+   (c) Other assets: ______<br><br>
+
+5. The Petitioner requires a Succession Certificate / Probate of Will to administer and collect the assets of the deceased.<br><br>
+
+PRAYER<br><br>
+
+The Petitioner therefore prays that this Hon’ble Court may be pleased to:<br>
+(a) Grant Probate of the Will dated ______ / Issue Succession Certificate in favour of the Petitioner;<br>
+(b) Grant authority to administer the estate of the deceased;<br>
+(c) Pass any other order deemed fit in the interest of justice.<br><br>
+
+Petitioner Signature: __________<br><br>
+
+Date: ______<br>
+Place: ______
+
+<h1 class ="a">4.4 application for Certified Guardian </h1>
+
+<b>Meaning:</b><br>
+Application for Certified Guardian = A request filed in court to appoint a legal guardian for a minor or a person who cannot take care of themselves.<br><br>
+
+<b>In Simple Words:</b><br>
+When a child has no parents or needs care, someone applies to court to become their legal guardian<br><br>
+APPLICATION FOR APPOINTMENT OF CERTIFIED GUARDIAN<br><br>
+
+In the Court of ______ (District Judge / Family Court)<br><br>
+
+Applicant: Mr./Ms. [Name], residing at [Address]<br><br>
+
+Respondent: (if any) Mr./Ms. [Name], residing at [Address]<br><br>
+
+In the matter of minor child: [Child Name], aged ___ years<br><br>
+
+The Applicant respectfully submits as follows:<br><br>
+
+1. The minor child [Name] is ordinarily residing at [Address].<br><br>
+
+2. The Applicant is the [father/mother/relative] of the minor child and is fit and proper to act as guardian.<br><br>
+
+3. The welfare and interest of the minor require that a certified/legal guardian be appointed under the Guardians and Wards Act, 1890.<br><br>
+
+4. The Applicant is financially stable and capable of taking proper care, education, and welfare of the minor child.<br><br>
+
+5. There is no other person better suited than the Applicant to act as guardian of the minor.<br><br>
+
+PRAYER<br><br>
+
+The Applicant therefore prays that this Hon’ble Court may be pleased to:<br>
+(a) Appoint the Applicant as the certified/legal guardian of the minor child;<br>
+(b) Pass any other order deemed fit in the interest of the minor’s welfare.<br><br>
+
+Applicant Signature: __________<br><br>
+
+Date: ______<br>
+Place: ______
+
+<h1 class ="a">4.5 Adoption Deed under Juvenile Justice Act, 2015 </h1>
+
+<b>Meaning:</b><br>
+Adoption Deed = A legal document that shows a child is permanently taken as a son/daughter by adoptive parents under the Juvenile Justice Act, 2015.<br><br>
+
+<b>In Simple Words:</b><br>
+Adoption = Legally taking a child and treating them as your own child forever<br><br>
+ADOPTION DEED UNDER JUVENILE JUSTICE ACT, 2015<br><br>
+
+This Adoption Deed is made on this ___ day of ______, 20__ between Mr./Ms. [Adoptive Parent Name], residing at [Address] (hereinafter called the "Adoptive Parent") and the Child Welfare Committee / Authorised Agency / Biological Parent(s) as applicable.<br><br>
+
+WHEREAS:<br>
+1. The child [Child Name], aged ___ years, has been declared legally free for adoption by the Child Welfare Committee / competent authority under the Juvenile Justice (Care and Protection of Children) Act, 2015.<br><br>
+
+2. The Adoptive Parent is eligible and has been found fit to adopt the said child.<br><br>
+
+NOW THIS DEED WITNESSETH AS FOLLOWS:<br><br>
+
+1. The Adoptive Parent hereby adopts the said child as his/her own son/daughter with effect from the date of this deed.<br><br>
+
+2. The child shall be treated as a lawful child of the Adoptive Parent with all rights, privileges, and responsibilities, including inheritance rights.<br><br>
+
+3. The Adoptive Parent shall take full responsibility for the care, maintenance, education, and welfare of the child.<br><br>
+
+4. The biological parents/previous guardians shall cease to have any legal rights over the child from the date of adoption.<br><br>
+
+5. This adoption is made in accordance with the provisions of the Juvenile Justice (Care and Protection of Children) Act, 2015 and relevant rules.<br><br>
+
+IN WITNESS WHEREOF, the parties have signed this deed on the date mentioned above.<br><br>
+
+Adoptive Parent Signature: __________<br><br>
+
+Authorised Representative / CWC Signature: __________<br><br>
+
+Witness 1: __________<br>
+Witness 2: __________<br><br>
+
+Date: ______<br>
+Place: ______
+
+<h1 class ="a">4.6 RTI applications, reply, appeal </h1>
+
+<b>Meaning of RTI:</b><br>
+RTI = Right to Information Act, 2005<br>
+It gives citizens the right to ask for information from government offices.<br><br>
+
+<b>In Simple Words:</b><br>
+You can ask the government for information, and they must reply within time<br><br>
+RIGHT TO INFORMATION (RTI) APPLICATION<br><br>
+
+To,<br>
+The Public Information Officer (PIO),<br>
+[Department Name],<br>
+[Address]<br><br>
+
+Subject: Application under Section 6(1) of the RTI Act, 2005<br><br>
+
+Sir/Madam,<br><br>
+
+I, [Your Name], residing at [Address], hereby request the following information under the RTI Act, 2005:<br><br>
+
+1. [Information required point 1]<br>
+2. [Information required point 2]<br>
+3. [Information required point 3]<br><br>
+
+I am enclosing the prescribed application fee of Rs. 10/- (if applicable).<br><br>
+
+Kindly provide the information within the stipulated time as per the Act.<br><br>
+
+Yours faithfully,<br>
+[Your Name]<br><br>
+
+Date: ______<br>
+Place: ______
+
+</div>
+
+<script>// protect.js
+window.addEventListener("blur", () => {
+  document.body.style.filter = "blur(10px)";
+});
+
+window.addEventListener("focus", () => {
+  document.body.style.filter = "none";
+});
+
+// Disable right-click
+document.addEventListener("contextmenu", e => {
+  e.preventDefault();
+  alert("Right-click is disabled on this site!");
+});
+
+// Disable copy and cut
+document.addEventListener("copy", e => e.preventDefault());
+document.addEventListener("cut", e => e.preventDefault());
+
+// Disable print shortcut (Ctrl+P / Cmd+P)
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
+    e.preventDefault();
+    alert("Printing is disabled on this page!");
+  }
+});
+
+
+
+
+  let screenshotAttempts = localStorage.getItem('ssCount') 
+                          ? parseInt(localStorage.getItem('ssCount')) 
+                          : 0;
+
+  // 🔒 Check if already locked
+  if (localStorage.getItem('locked') === 'true') {
+    applyPermanentBlur();
+  }
+
+  document.addEventListener('keyup', (e) => {
+    if (e.key === 'PrintScreen') {
+
+      screenshotAttempts++;
+      localStorage.setItem('ssCount', screenshotAttempts);
+
+      if (screenshotAttempts === 1) {
+        alert('Warning! Screenshot detected.');
+
+        const note = document.getElementById('note');
+        if (note) {
+          note.style.filter = 'blur(25px) brightness(10%)';
+          note.style.pointerEvents = 'none';
+        }
+
+      } else if (screenshotAttempts >= 2) {
+        alert('Multiple attempts! Screen locked permanently.');
+
+        // 🔥 Save lock permanently
+        localStorage.setItem('locked', 'true');
+
+        applyPermanentBlur();
+      }
+
+      // Clear clipboard
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText('');
+      }
+    }
+  });
+
+  function applyPermanentBlur() {
+    if (!document.getElementById('blur-overlay')) {
+      const blurDiv = document.createElement('div');
+      blurDiv.id = 'blur-overlay';
+
+      blurDiv.style.position = 'fixed';
+      blurDiv.style.top = '0';
+      blurDiv.style.left = '0';
+      blurDiv.style.width = '100vw';
+      blurDiv.style.height = '100vh';
+
+      // 💀 EXTREME PERMANENT LOCK
+      blurDiv.style.backdropFilter = 'blur(100px)';
+      blurDiv.style.webkitBackdropFilter = 'blur(100px)';
+      blurDiv.style.backgroundColor = 'black';
+
+      blurDiv.style.zIndex = '999999';
+
+      document.body.appendChild(blurDiv);
+    }
+  }
+</script>
+</body>
+</html>
