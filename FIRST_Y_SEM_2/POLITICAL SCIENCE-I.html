@@ -3,8 +3,52 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LLB Curriculum Overview </title>
-<link rel="stylesheet" href="legal.addict.css">
+  <title>LLB Curriculum Overview </title><style>
+    body {
+      margin: 10px;
+			background: rgba(0, 0, 0, 0.873);
+      background-size: cover;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 22px;
+      font-family: Arial, sans-serif;
+    }
+
+    .column {
+      background: rgba(0, 0, 0, 0.967);
+      padding: 20px;
+      margin: 40px auto;
+      max-width: 900px;
+      width: 90%;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .a, h1 {
+      color: rgba(255, 255, 0, 0.85);
+      text-align: center;
+      font-size: 40px;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    @media only screen and (max-width: 455px) {
+      body {
+        font-size: 15px;
+        line-height: 1.5;
+        padding: 5px;
+      }
+      .column {
+        padding: 15px;
+        width: 95%;
+        margin: 20px auto;
+      }
+      .a, h1 {
+        font-size: 20px;
+        margin-bottom: 3px;
+      }
+    }
+  </style>
 </head>
 <body><div class="column">
   <h1 class="a">BLS LLB 1Y SEM 2<br>POLITICAL SCIENCE-1(SMART NOTE)</div></h1>
@@ -3238,6 +3282,34 @@ document.addEventListener("keydown", e => {
     alert("Printing is disabled on this page!");
   }
 });
+// 1. Blur & hide immediately when Chrome's 3-dot Share menu opens or user switches apps
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    document.body.style.filter = "blur(20px)";
+  } else {
+    document.body.style.filter = "none";
+  }
+});
+
+// 2. Block shared links from opening on another person's phone
+(function verifyBuyerDevice() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlEmail = (urlParams.get("email") || "").trim().toLowerCase();
+  const deviceEmail = (localStorage.getItem("legalAddictEmail") || "").trim().toLowerCase();
+
+  // If opened via a shared link on a device without the buyer's saved Gmail, lock & blur the screen
+  if (urlEmail && deviceEmail !== urlEmail) {
+    document.body.style.filter = "blur(20px)";
+    document.body.style.pointerEvents = "none";
+    alert("Access Denied: This note link was shared from another device. Please purchase on your own device.");
+    window.location.href = "https://github.io";
+  }
+})();
+
+// 3. Hide content completely if someone tries to print or save as PDF
+const printBlockStyle = document.createElement("style");
+printBlockStyle.innerHTML = "@media print { body { display: none !important; } }";
+document.head.appendChild(printBlockStyle);
 
 
 </script>
