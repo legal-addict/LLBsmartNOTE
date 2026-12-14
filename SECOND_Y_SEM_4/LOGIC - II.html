@@ -2122,5 +2122,99 @@ Overall welfare is the main objective.<br>
 Focuses on practical benefits produced by actions.<br><br>
 <b>Conclusion</b>
 The debate regarding ends and means remains one of the most significant issues in ethics and law. M.K. Gandhi emphasized that pure and moral means are essential for achieving worthy ends, while Peter Singer focused on the consequences of actions and their ability to maximize welfare and reduce suffering. Both perspectives contribute valuable insights into moral reasoning and legal decision-making. Together, they encourage individuals and institutions to pursue justice, welfare, and social progress responsibly.<br><br>
+
+
+<script>// protect.js
+window.addEventListener("blur", () => {
+  document.body.style.filter = "blur(10px)";
+});
+
+window.addEventListener("focus", () => {
+  document.body.style.filter = "none";
+});
+
+// Disable right-click
+document.addEventListener("contextmenu", e => {
+  e.preventDefault();
+  alert("Right-click is disabled on this site!");
+});
+
+// Disable copy and cut
+document.addEventListener("copy", e => e.preventDefault());
+document.addEventListener("cut", e => e.preventDefault());
+
+// Disable print shortcut (Ctrl+P / Cmd+P)
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
+    e.preventDefault();
+    alert("Printing is disabled on this page!");
+  }
+});
+
+
+
+
+  let screenshotAttempts = localStorage.getItem('ssCount') 
+                          ? parseInt(localStorage.getItem('ssCount')) 
+                          : 0;
+
+  // 🔒 Check if already locked
+  if (localStorage.getItem('locked') === 'true') {
+    applyPermanentBlur();
+  }
+
+  document.addEventListener('keyup', (e) => {
+    if (e.key === 'PrintScreen') {
+
+      screenshotAttempts++;
+      localStorage.setItem('ssCount', screenshotAttempts);
+
+      if (screenshotAttempts === 1) {
+        alert('Warning! Screenshot detected.');
+
+        const note = document.getElementById('note');
+        if (note) {
+          note.style.filter = 'blur(25px) brightness(10%)';
+          note.style.pointerEvents = 'none';
+        }
+
+      } else if (screenshotAttempts >= 2) {
+        alert('Multiple attempts! Screen locked permanently.');
+
+        // 🔥 Save lock permanently
+        localStorage.setItem('locked', 'true');
+
+        applyPermanentBlur();
+      }
+
+      // Clear clipboard
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText('');
+      }
+    }
+  });
+
+  function applyPermanentBlur() {
+    if (!document.getElementById('blur-overlay')) {
+      const blurDiv = document.createElement('div');
+      blurDiv.id = 'blur-overlay';
+
+      blurDiv.style.position = 'fixed';
+      blurDiv.style.top = '0';
+      blurDiv.style.left = '0';
+      blurDiv.style.width = '100vw';
+      blurDiv.style.height = '100vh';
+
+      // 💀 EXTREME PERMANENT LOCK
+      blurDiv.style.backdropFilter = 'blur(100px)';
+      blurDiv.style.webkitBackdropFilter = 'blur(100px)';
+      blurDiv.style.backgroundColor = 'black';
+
+      blurDiv.style.zIndex = '999999';
+
+      document.body.appendChild(blurDiv);
+    }
+  }
+</script>
 </body>
 </html>
