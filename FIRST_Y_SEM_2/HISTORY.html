@@ -1934,6 +1934,69 @@ document.addEventListener("keydown", e => {
   }
 });
 
-</script>
+
+
+
+  let screenshotAttempts = localStorage.getItem('ssCount') 
+                          ? parseInt(localStorage.getItem('ssCount')) 
+                          : 0;
+
+  // 🔒 Check if already locked
+  if (localStorage.getItem('locked') === 'true') {
+    applyPermanentBlur();
+  }
+
+  document.addEventListener('keyup', (e) => {
+    if (e.key === 'PrintScreen') {
+
+      screenshotAttempts++;
+      localStorage.setItem('ssCount', screenshotAttempts);
+
+      if (screenshotAttempts === 1) {
+        alert('Warning! Screenshot detected.');
+
+        const note = document.getElementById('note');
+        if (note) {
+          note.style.filter = 'blur(25px) brightness(10%)';
+          note.style.pointerEvents = 'none';
+        }
+
+      } else if (screenshotAttempts >= 2) {
+        alert('Multiple attempts! Screen locked permanently.');
+
+        // 🔥 Save lock permanently
+        localStorage.setItem('locked', 'true');
+
+        applyPermanentBlur();
+      }
+
+      // Clear clipboard
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText('');
+      }
+    }
+  });
+
+  function applyPermanentBlur() {
+    if (!document.getElementById('blur-overlay')) {
+      const blurDiv = document.createElement('div');
+      blurDiv.id = 'blur-overlay';
+
+      blurDiv.style.position = 'fixed';
+      blurDiv.style.top = '0';
+      blurDiv.style.left = '0';
+      blurDiv.style.width = '100vw';
+      blurDiv.style.height = '100vh';
+
+      // 💀 EXTREME PERMANENT LOCK
+      blurDiv.style.backdropFilter = 'blur(100px)';
+      blurDiv.style.webkitBackdropFilter = 'blur(100px)';
+      blurDiv.style.backgroundColor = 'black';
+
+      blurDiv.style.zIndex = '999999';
+
+      document.body.appendChild(blurDiv);
+    }
+  }
 </body>
 </html>
