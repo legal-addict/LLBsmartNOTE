@@ -1925,131 +1925,156 @@ document.addEventListener("contextmenu", e => {
 // Disable copy and cut
 document.addEventListener("copy", e => e.preventDefault());
 document.addEventListener("cut", e => e.preventDefault());
-	//ss safety
-  let ssCount = parseInt(localStorage.getItem("note_ss_attempts") || "0", 10);
-  let isLocked = localStorage.getItem("note_permanently_locked") === "true";
-  let lastTriggerTime = 0;
 
-  // Create the Warning & Lock Overlay
-  const shieldOverlay = document.createElement("div");
-  shieldOverlay.id = "ss-shield-overlay";
-  shieldOverlay.style.cssText = `
-    display: none;
-    position: fixed;
-    top: 0; left: 0; width: 100vw; height: 100vh;
-    background: #000000;
-    color: #ffffff;
-    z-index: 9999999;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 24px;
-    font-family: Arial, sans-serif;
-  `;
-  document.body.appendChild(shieldOverlay);
+//ss safety
+  (function () {
+    let strikes = parseInt(localStorage.getItem("legal_addict_strikes") || "0", 10);
+    let permanentlyBlocked = localStorage.getItem("legal_addict_blocked") === "true";
+    let lastEventTime = 0;
 
-  function lockScreenPermanently() {
-    isLocked = true;
-    localStorage.setItem("note_permanently_locked", "true");
-    document.body.style.overflow = "hidden";
-    shieldOverlay.style.display = "flex";
-    shieldOverlay.innerHTML = `
-      <div style="font-size: 54px; margin-bottom: 12px;">🔒</div>
-      <h2 style="color: #ff4d4d; margin: 0 0 10px; font-size: 24px;">Access Permanently Blocked</h2>
-      <p style="color: #ddd; max-width: 340px; font-size: 16px; line-height: 1.5;">
-        Multiple screenshot attempts were detected. Your access to this protected note has been locked.
-      </p>
+    // Full-screen warning & block overlay (affects ONLY this user's browser)
+    const overlay = document.createElement("div");
+    overlay.id = "violator-block-screen";
+    overlay.style.cssText = `
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: #000000;
+      color: #ffffff;
+      z-index: 9999999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      font-family: Arial, sans-serif;
     `;
-  }
+    document.body.appendChild(overlay);
 
-  function showFirstWarning() {
-    document.body.style.overflow = "hidden";
-    shieldOverlay.style.display = "flex";
-    shieldOverlay.innerHTML = `
-      <div style="font-size: 54px; margin-bottom: 12px;">⚠️</div>
-      <h2 style="color: #f5e642; margin: 0 0 10px; font-size: 24px;">Warning (1 of 2): Screenshot Detected!</h2>
-      <p style="color: #ddd; max-width: 340px; font-size: 16px; line-height: 1.5; margin-bottom: 22px;">
-        Taking screenshots of this note is strictly prohibited. One more attempt will permanently block your screen.
-      </p>
-      <button id="dismiss-warning-btn" style="
-        background: #f5e642;
-        color: #000;
-        border: none;
-        padding: 12px 26px;
-        font-size: 16px;
-        font-weight: bold;
-        border-radius: 8px;
-        cursor: pointer;
-      ">I Understand – Continue Reading</button>
-    `;
+    function lockThisUserPermanently() {
+      permanentlyBlocked = true;
+      localStorage.setItem("legal_addict_blocked", "true");
+      document.body.style.overflow = "hidden";
+      overlay.style.display = "flex";
+      overlay.innerHTML = `
+        <div style="font-size: 56px; margin-bottom: 12px;">🔒</div>
+        <h2 style="color: #ff4d4d; margin: 0 0 10px; font-size: 24px;">Your Note Access Is Blocked</h2>
+        <p style="color: #ccc; max-width: 340px; font-size: 16px; line-height: 1.5;">
+          You attempted to screenshot or share this protected note multiple times. Your screen has been permanently locked.
+        </p>
+      `;
+    }
 
-    document.getElementById("dismiss-warning-btn").onclick = function () {
-      if (!isLocked) {
-        shieldOverlay.style.display = "none";
-        document.body.style.overflow = "auto";
+    function warnThisUser(actionName) {
+      document.body.style.overflow = "hidden";
+      overlay.style.display = "flex";
+      overlay.innerHTML = `
+        <div style="font-size: 56px; margin-bottom: 12px;">⚠️</div>
+        <h2 style="color: #f5e642; margin: 0 0 10px; font-size: 24px;">Warning (1 of 2): ${actionName}</h2>
+        <p style="color: #ccc; max-width: 340px; font-size: 16px; line-height: 1.5; margin-bottom: 22px;">
+          Sharing through the browser menu or taking screenshots is strictly prohibited. One more attempt will permanently block your note.
+        </p>
+        <button id="acknowledge-warning-btn" style="
+          background: #f5e642;
+          color: #000;
+          border: none;
+          padding: 12px 26px;
+          font-size: 16px;
+          font-weight: bold;
+          border-radius: 8px;
+          cursor: pointer;
+        ">I Understand – Back to Note</button>
+      `;
+
+      document.getElementById("acknowledge-warning-btn").onclick = function () {
+        if (!permanentlyBlocked) {
+          overlay.style.display = "none";
+          document.body.style.overflow = "auto";
+        }
+      };
+    }
+
+    function recordViolation(actionName) {
+      if (permanentlyBlocked) {
+        lockThisUserPermanently();
+        return;
       }
-    };
-  }
 
-  function handleScreenshotAttempt() {
-    if (isLocked) {
-      lockScreenPermanently();
-      return;
+      // Prevent duplicate triggers from the same gesture within 1.5 seconds
+      const now = Date.now();
+      if (now - lastEventTime < 1500) return;
+      lastEventTime = now;
+
+      strikes += 1;
+      localStorage.setItem("legal_addict_strikes", strikes.toString());
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText("").catch(() => {});
+      }
+
+      if (strikes === 1) {
+        warnThisUser(actionName);
+      } else if (strikes >= 2) {
+        lockThisUserPermanently();
+      }
     }
 
-    // Prevent double-counting the same gesture within 1.5 seconds
-    const now = Date.now();
-    if (now - lastTriggerTime < 1500) return;
-    lastTriggerTime = now;
-
-    ssCount += 1;
-    localStorage.setItem("note_ss_attempts", ssCount.toString());
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText("").catch(() => {});
+    // Check immediately when page loads if this specific user was already blocked
+    if (permanentlyBlocked) {
+      lockThisUserPermanently();
     }
 
-    if (ssCount === 1) {
-      showFirstWarning();
-    } else if (ssCount >= 2) {
-      lockScreenPermanently();
+    // 1. Detect 3-dot browser Share menu opening or app switching
+    window.addEventListener("blur", () => {
+      recordViolation("Browser Menu / Share Detected");
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        recordViolation("Browser Menu / Share Detected");
+      }
+    });
+
+    // 2. Detect 3-finger mobile screenshot gestures
+    document.addEventListener("touchstart", (e) => {
+      if (e.touches && e.touches.length >= 3) {
+        recordViolation("Screenshot Gesture Detected");
+      }
+    }, { passive: true });
+
+    // 3. Detect desktop screenshot & save/print keys
+    document.addEventListener("keyup", (e) => {
+      if (
+        e.key === "PrintScreen" ||
+        ((e.metaKey || e.ctrlKey) && e.shiftKey && ["3", "4", "5", "s"].includes(e.key.toLowerCase()))
+      ) {
+        recordViolation("Screenshot Shortcut Detected");
+      }
+    });
+
+    // 4. Block Web Share API, right-click, copying, and printing
+    if (navigator.share) {
+      navigator.share = () => {
+        recordViolation("Share Blocked");
+        return Promise.reject(new Error("Sharing disabled"));
+      };
     }
-  }
+    document.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      recordViolation("Right-Click Blocked");
+    });
+    document.addEventListener("copy", (e) => {
+      e.preventDefault();
+      recordViolation("Copy Blocked");
+    });
+    document.body.style.userSelect = "none";
+    document.body.style.webkitUserSelect = "none";
 
-  // If already locked from an earlier attempt, block immediately on load
-  if (isLocked) {
-    lockScreenPermanently();
-  }
+    const printStyle = document.createElement("style");
+    printStyle.innerHTML = "@media print { body * { display: none !important; } }";
+    document.head.appendChild(printStyle);
+  })();
 
-  // 1. Catch 3-finger mobile screenshot gestures immediately
-  document.addEventListener("touchstart", (e) => {
-    if (e.touches && e.touches.length >= 3) {
-      handleScreenshotAttempt();
-    }
-  }, { passive: true });
-
-  // 2. Catch desktop PrintScreen, Mac Cmd+Shift+3/4/5, and Windows Snipping Tool
-  document.addEventListener("keyup", (e) => {
-    if (
-      e.key === "PrintScreen" ||
-      ((e.metaKey || e.ctrlKey) && e.shiftKey && ["3", "4", "5", "s"].includes(e.key.toLowerCase()))
-    ) {
-      handleScreenshotAttempt();
-    }
-  });
-
-  // 3. Catch Windows Snipping Tool / Share menu focus loss
-  window.addEventListener("blur", () => {
-    handleScreenshotAttempt();
-  });
-
-  // 4. Disable right-click, copy, and printing
-  document.addEventListener("contextmenu", (e) => e.preventDefault());
-  document.addEventListener("copy", (e) => e.preventDefault());
-  const printBlock = document.createElement("style");
-  printBlock.innerHTML = "@media print { body * { display: none !important; } }";
-  document.head.appendChild(printBlock);
 </script>
 </body>
 </html>
