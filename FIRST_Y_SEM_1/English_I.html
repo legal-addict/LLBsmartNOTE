@@ -4,56 +4,52 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LLB Curriculum Overview </title>
-  <style>body{ margin: 10;
-  background: url(adv.jpg) no-repeat center/cover;
-  background-attachment: fixed;
-  color: rgba(255, 255, 255, 0.793); /* ✅ ALL TEXT WHITE */
-font-size: 22px;
-     }
-    .column {
-  background: rgba(0, 0, 0, 0.775);
-  padding: 20px;
-  margin: 40px auto;   /* centers horizontally */
-  max-width: 900px;    /* responsive instead of fixed width */
-  width: 90%;
-  border-radius: 10px;
-
-  display: flex;
-  flex-direction: column;
-}
-
-.a{
-    color: rgba(255, 255, 0, 0.705);
-}
-h1 {
-    text-align: center;
-    font-size: 40px;
-    margin-bottom: 5px;
-    font-weight: bold;
-
-}
-
-/* Responsive */
-@media only screen and (max-width: 455px) {
+  <style>
     body {
-        background-image: url(adv.jpg) no-repeat center/cover;
-    font-size: 15px;
-    line-height: 1.5;
-    padding: 5px;
-}
-.column {
-    padding: 15px;
-    width: 95%;
-    margin: 20px auto;
-  }
-h1 {
-    text-align: center;
-    font-size: 20px;
-    margin-bottom: 3px;
-    font-weight: bold;
+      margin: 10px;
+			background: rgba(0, 0, 0, 0.873);
+      background-size: cover;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 22px;
+      font-family: Arial, sans-serif;
+    }
 
-}
-}</style>
+    .column {
+      background: rgba(0, 0, 0, 0.967);
+      padding: 20px;
+      margin: 40px auto;
+      max-width: 900px;
+      width: 90%;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .a, h1 {
+      color: rgba(255, 255, 0, 0.85);
+      text-align: center;
+      font-size: 40px;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    @media only screen and (max-width: 455px) {
+      body {
+        font-size: 15px;
+        line-height: 1.5;
+        padding: 5px;
+      }
+      .column {
+        padding: 15px;
+        width: 95%;
+        margin: 20px auto;
+      }
+      .a, h1 {
+        font-size: 20px;
+        margin-bottom: 3px;
+      }
+    }
+  </style>
 
 </head>
 <body><div class="column">
@@ -2027,18 +2023,154 @@ document.addEventListener("contextmenu", e => {
 document.addEventListener("copy", e => e.preventDefault());
 document.addEventListener("cut", e => e.preventDefault());
 
-// Disable print shortcut (Ctrl+P / Cmd+P)
-document.addEventListener("keydown", e => {
-  if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
-    e.preventDefault();
-    alert("Printing is disabled on this page!");
-  }
-});
+//ss safety
+  (function () {
+    let strikes = parseInt(localStorage.getItem("legal_addict_strikes") || "0", 10);
+    let permanentlyBlocked = localStorage.getItem("legal_addict_blocked") === "true";
+    let lastEventTime = 0;
 
-  let attempts = localStorage.getItem('attempts')
-    ? parseInt(localStorage.getItem('attempts'))
-    : 0;
+    // Full-screen warning & block overlay (affects ONLY this user's browser)
+    const overlay = document.createElement("div");
+    overlay.id = "violator-block-screen";
+    overlay.style.cssText = `
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: #000000;
+      color: #ffffff;
+      z-index: 9999999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      font-family: Arial, sans-serif;
+    `;
+    document.body.appendChild(overlay);
 
+    function lockThisUserPermanently() {
+      permanentlyBlocked = true;
+      localStorage.setItem("legal_addict_blocked", "true");
+      document.body.style.overflow = "hidden";
+      overlay.style.display = "flex";
+      overlay.innerHTML = `
+        <div style="font-size: 56px; margin-bottom: 12px;">🔒</div>
+        <h2 style="color: #ff4d4d; margin: 0 0 10px; font-size: 24px;">Your Note Access Is Blocked</h2>
+        <p style="color: #ccc; max-width: 340px; font-size: 16px; line-height: 1.5;">
+          You attempted to screenshot or share this protected note multiple times. Your screen has been permanently locked.
+        </p>
+      `;
+    }
+
+    function warnThisUser(actionName) {
+      document.body.style.overflow = "hidden";
+      overlay.style.display = "flex";
+      overlay.innerHTML = `
+        <div style="font-size: 56px; margin-bottom: 12px;">⚠️</div>
+        <h2 style="color: #f5e642; margin: 0 0 10px; font-size: 24px;">Warning (1 of 2): ${actionName}</h2>
+        <p style="color: #ccc; max-width: 340px; font-size: 16px; line-height: 1.5; margin-bottom: 22px;">
+          Sharing through the browser menu or taking screenshots is strictly prohibited. One more attempt will permanently block your note.
+        </p>
+        <button id="acknowledge-warning-btn" style="
+          background: #f5e642;
+          color: #000;
+          border: none;
+          padding: 12px 26px;
+          font-size: 16px;
+          font-weight: bold;
+          border-radius: 8px;
+          cursor: pointer;
+        ">I Understand – Back to Note</button>
+      `;
+
+      document.getElementById("acknowledge-warning-btn").onclick = function () {
+        if (!permanentlyBlocked) {
+          overlay.style.display = "none";
+          document.body.style.overflow = "auto";
+        }
+      };
+    }
+
+    function recordViolation(actionName) {
+      if (permanentlyBlocked) {
+        lockThisUserPermanently();
+        return;
+      }
+
+      // Prevent duplicate triggers from the same gesture within 1.5 seconds
+      const now = Date.now();
+      if (now - lastEventTime < 1500) return;
+      lastEventTime = now;
+
+      strikes += 1;
+      localStorage.setItem("legal_addict_strikes", strikes.toString());
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText("").catch(() => {});
+      }
+
+      if (strikes === 1) {
+        warnThisUser(actionName);
+      } else if (strikes >= 2) {
+        lockThisUserPermanently();
+      }
+    }
+
+    // Check immediately when page loads if this specific user was already blocked
+    if (permanentlyBlocked) {
+      lockThisUserPermanently();
+    }
+
+    // 1. Detect 3-dot browser Share menu opening or app switching
+    window.addEventListener("blur", () => {
+      recordViolation("Browser Menu / Share Detected");
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        recordViolation("Browser Menu / Share Detected");
+      }
+    });
+
+    // 2. Detect 3-finger mobile screenshot gestures
+    document.addEventListener("touchstart", (e) => {
+      if (e.touches && e.touches.length >= 3) {
+        recordViolation("Screenshot Gesture Detected");
+      }
+    }, { passive: true });
+
+    // 3. Detect desktop screenshot & save/print keys
+    document.addEventListener("keyup", (e) => {
+      if (
+        e.key === "PrintScreen" ||
+        ((e.metaKey || e.ctrlKey) && e.shiftKey && ["3", "4", "5", "s"].includes(e.key.toLowerCase()))
+      ) {
+        recordViolation("Screenshot Shortcut Detected");
+      }
+    });
+
+    // 4. Block Web Share API, right-click, copying, and printing
+    if (navigator.share) {
+      navigator.share = () => {
+        recordViolation("Share Blocked");
+        return Promise.reject(new Error("Sharing disabled"));
+      };
+    }
+    document.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      recordViolation("Right-Click Blocked");
+    });
+    document.addEventListener("copy", (e) => {
+      e.preventDefault();
+      recordViolation("Copy Blocked");
+    });
+    document.body.style.userSelect = "none";
+    document.body.style.webkitUserSelect = "none";
+
+    const printStyle = document.createElement("style");
+    printStyle.innerHTML = "@media print { body * { display: none !important; } }";
+    document.head.appendChild(printStyle);
+  })();
 
 </script>
 </body>
