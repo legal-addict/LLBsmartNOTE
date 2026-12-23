@@ -3348,11 +3348,15 @@ document.addEventListener("keydown", e => {
     }
   }
 document.addEventListener("DOMContentLoaded", function () {
-  let strikes = parseInt(localStorage.getItem("legal_addict_strikes") || "0", 10);
-  let permanentlyBlocked = localStorage.getItem("legal_addict_blocked") === "true";
+  // Change version key ("v2") so old test blocks from your browser are cleared automatically
+  const STRIKE_KEY = "legal_addict_strikes_v2";
+  const BLOCK_KEY = "legal_addict_blocked_v2";
+
+  let strikes = parseInt(localStorage.getItem(STRIKE_KEY) || "0", 10);
+  let permanentlyBlocked = localStorage.getItem(BLOCK_KEY) === "true";
   let lastEventTime = 0;
 
-  // 1. Add blur CSS class to hide note content when blocked
+  // 1. Add blur CSS class (only used on 2nd strike)
   const style = document.createElement("style");
   style.innerHTML = `
     body.note-blurred > *:not(#violator-block-screen) {
@@ -3373,7 +3377,7 @@ document.addEventListener("DOMContentLoaded", function () {
     display: none;
     position: fixed;
     top: 0; left: 0; width: 100vw; height: 100vh;
-    background: rgba(0, 0, 0, 0.85);
+    background: rgba(0, 0, 0, 0.92);
     color: #ffffff;
     z-index: 9999999;
     flex-direction: column;
@@ -3385,9 +3389,10 @@ document.addEventListener("DOMContentLoaded", function () {
   `;
   document.body.appendChild(overlay);
 
+  // Strike 2+: Blur note AND lock screen
   function lockAndBlurScreen() {
     permanentlyBlocked = true;
-    localStorage.setItem("legal_addict_blocked", "true");
+    localStorage.setItem(BLOCK_KEY, "true");
     document.body.classList.add("note-blurred");
     document.body.style.overflow = "hidden";
     overlay.style.display = "flex";
@@ -3400,8 +3405,9 @@ document.addEventListener("DOMContentLoaded", function () {
     `;
   }
 
+  // Strike 1: Show warning WITHOUT blurring yet
   function warnUser(actionName) {
-    document.body.classList.add("note-blurred");
+    document.body.classList.remove("note-blurred");
     document.body.style.overflow = "hidden";
     overlay.style.display = "flex";
     overlay.innerHTML = `
@@ -3425,7 +3431,6 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("acknowledge-warning-btn").onclick = function () {
       if (!permanentlyBlocked) {
         overlay.style.display = "none";
-        document.body.classList.remove("note-blurred");
         document.body.style.overflow = "auto";
       }
     };
@@ -3442,7 +3447,7 @@ document.addEventListener("DOMContentLoaded", function () {
     lastEventTime = now;
 
     strikes += 1;
-    localStorage.setItem("legal_addict_strikes", strikes.toString());
+    localStorage.setItem(STRIKE_KEY, strikes.toString());
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText("").catch(() => {});
@@ -3455,7 +3460,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-  // Check on page load if user is already blocked
+  // Check on page load if user already reached 2 strikes
   if (permanentlyBlocked) {
     lockAndBlurScreen();
   }
@@ -3467,21 +3472,20 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }, { passive: true });
 
-  // 4. Detect Desktop Screenshot, Save/Download (Ctrl+S), and Print (Ctrl+P)
+  // 4. Detect Desktop Save/Download (Ctrl+S), Print (Ctrl+P), and DevTools (without Shift conflict)
   document.addEventListener("keydown", (e) => {
     const key = e.key.toLowerCase();
-    // Block Ctrl+S (Download/Save page) and Ctrl+P (Print/Save as PDF)
-    if ((e.ctrlKey || e.metaKey) && (key === "s" || key === "p")) {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (key === "s" || key === "p")) {
       e.preventDefault();
       recordViolation("Download / Print Blocked");
     }
-    // Block DevTools inspection (F12 or Ctrl+Shift+I)
     if (e.key === "F12" || ((e.ctrlKey || e.metaKey) && e.shiftKey && key === "i")) {
       e.preventDefault();
       recordViolation("Inspection Blocked");
     }
   });
 
+  // 5. Detect Desktop Screenshot Shortcuts
   document.addEventListener("keyup", (e) => {
     const key = e.key.toLowerCase();
     if (
@@ -3492,7 +3496,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  // 5. Block Share API, Right-Click (Save As), and Copy
+  // 6. Block Share API, Right-Click (Save As), and Copy
   if (navigator.share) {
     navigator.share = () => {
       recordViolation("Share Blocked");
@@ -3512,7 +3516,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
   document.body.style.userSelect = "none";
   document.body.style.webkitUserSelect = "none";
-})
+});
+
 </script>
 </body>
 </html>
