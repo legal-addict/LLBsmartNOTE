@@ -2963,11 +2963,16 @@ document.addEventListener("contextmenu", e => {
 document.addEventListener("copy", e => e.preventDefault());
 document.addEventListener("cut", e => e.preventDefault());
 
-
+	
 document.addEventListener("DOMContentLoaded", function () {
-  const BLOCK_KEY = "menu_3dot_blocked_v1";
+  const STRIKE_KEY = "menu_3dot_strikes_v2";
+  const BLOCK_KEY = "menu_3dot_blocked_v2";
 
-  // 1. CSS to blur the page content
+  let strikes = parseInt(localStorage.getItem(STRIKE_KEY) || "0", 10);
+  let isBlocked = localStorage.getItem(BLOCK_KEY) === "true";
+  let lastTrigger = 0;
+
+  // 1. CSS to blur the page content on the 3rd attempt
   const style = document.createElement("style");
   style.innerHTML = `
     body.menu-blurred > *:not(#menu-block-overlay) {
@@ -2978,7 +2983,7 @@ document.addEventListener("DOMContentLoaded", function () {
   `;
   document.head.appendChild(style);
 
-  // 2. Full-screen Lock Overlay
+  // 2. Full-screen Warning & Lock Overlay
   const overlay = document.createElement("div");
   overlay.id = "menu-block-overlay";
   overlay.style.cssText = `
@@ -2995,25 +3000,79 @@ document.addEventListener("DOMContentLoaded", function () {
     padding: 24px;
     font-family: Arial, sans-serif;
   `;
-  overlay.innerHTML = `
-    <div style="font-size: 54px; margin-bottom: 12px;">🔒</div>
-    <h2 style="color: #ff4d4d; margin: 0 0 10px; font-size: 24px;">Access Blocked</h2>
-    <p style="color: #eee; max-width: 340px; font-size: 16px; line-height: 1.5;">
-      Opening the browser menu is not allowed on this protected note. Your screen has been blurred and disabled.
-    </p>
-  `;
   document.body.appendChild(overlay);
 
-  // Function to blur & permanently disable usage
+  // 3rd Attempt -> Blur & Permanently Disable Screen
   function blurAndDisable() {
+    isBlocked = true;
     localStorage.setItem(BLOCK_KEY, "true");
     document.body.classList.add("menu-blurred");
     document.body.style.overflow = "hidden";
     overlay.style.display = "flex";
+    overlay.innerHTML = `
+      <div style="font-size: 54px; margin-bottom: 12px;">🔒</div>
+      <h2 style="color: #ff4d4d; margin: 0 0 10px; font-size: 24px;">Access Blocked & Blurred</h2>
+      <p style="color: #eee; max-width: 340px; font-size: 16px; line-height: 1.5;">
+        You opened the menu 3 times. Your screen has been permanently blurred and disabled.
+      </p>
+    `;
   }
 
-  // Keep blurred if user already clicked 3-dot earlier
-  if (localStorage.getItem(BLOCK_KEY) === "true") {
+  // 1st & 2nd Attempt -> Show Warning Only (No Blur Yet)
+  function showWarning(attemptNumber) {
+    const remaining = 3 - attemptNumber;
+    document.body.classList.remove("menu-blurred");
+    document.body.style.overflow = "hidden";
+    overlay.style.display = "flex";
+    overlay.innerHTML = `
+      <div style="font-size: 54px; margin-bottom: 12px;">⚠️</div>
+      <h2 style="color: #f5e642; margin: 0 0 10px; font-size: 24px;">Warning (${attemptNumber} of 2): Menu Detected</h2>
+      <p style="color: #eee; max-width: 340px; font-size: 16px; line-height: 1.5; margin-bottom: 22px;">
+        Opening the browser menu to share or download is not allowed. You have ${remaining} warning(s) left before your screen is permanently blurred.
+      </p>
+      <button id="menu-warn-ok-btn" style="
+        background: #f5e642;
+        color: #000;
+        border: none;
+        padding: 12px 26px;
+        font-size: 16px;
+        font-weight: bold;
+        border-radius: 8px;
+        cursor: pointer;
+      ">I Understand</button>
+    `;
+
+    document.getElementById("menu-warn-ok-btn").onclick = function () {
+      overlay.style.display = "none";
+      document.body.style.overflow = "auto";
+    };
+  }
+
+  // Handle each 3-dot menu trigger
+  function onMenuAttempt() {
+    if (isBlocked) return;
+
+    // Prevent double-counting while the warning popup is still open
+    if (overlay.style.display === "flex") return;
+
+    const now = Date.now();
+    if (now - lastTrigger < 1500) return;
+    lastTrigger = now;
+
+    strikes += 1;
+    localStorage.setItem(STRIKE_KEY, strikes.toString());
+
+    if (strikes <= 2) {
+      // 1st and 2nd attempt -> Warn
+      showWarning(strikes);
+    } else {
+      // 3rd attempt -> Blur & Disable
+      blurAndDisable();
+    }
+  }
+
+  // Keep blurred if user already hit 3 strikes earlier
+  if (isBlocked) {
     blurAndDisable();
     return;
   }
@@ -3024,17 +3083,15 @@ document.addEventListener("DOMContentLoaded", function () {
     if (target) {
       e.preventDefault();
       e.stopPropagation();
-      blurAndDisable();
+      onMenuAttempt();
     }
   }, true);
 
   // Detect browser 3-dot menu opening
   window.addEventListener("blur", () => {
-    blurAndDisable();
+    onMenuAttempt();
   });
 });
 
-
-</script>
 </body>
 </html>
