@@ -2965,32 +2965,32 @@ document.addEventListener("cut", e => e.preventDefault());
 
 	
 document.addEventListener("DOMContentLoaded", function () {
-  const STRIKE_KEY = "menu_3dot_strikes_v2";
-  const BLOCK_KEY = "menu_3dot_blocked_v2";
+  const STRIKE_KEY = "note_menu_strikes_v6";
+  const BLOCK_KEY = "note_menu_blocked_v6";
+  const BUYER_KEY = "note_paid_buyer_v6";
 
-  let strikes = parseInt(localStorage.getItem(STRIKE_KEY) || "0", 10);
-  let isBlocked = localStorage.getItem(BLOCK_KEY) === "true";
-  let lastTrigger = 0;
-
-  // 1. CSS to blur the page content on the 3rd attempt
+  // 1. Blur & Lock CSS
   const style = document.createElement("style");
   style.innerHTML = `
-    body.menu-blurred > *:not(#menu-block-overlay) {
+    body.note-locked > *:not(#note-lock-overlay) {
       filter: blur(22px) !important;
       pointer-events: none !important;
       user-select: none !important;
     }
+    @media print {
+      body * { display: none !important; }
+    }
   `;
   document.head.appendChild(style);
 
-  // 2. Full-screen Warning & Lock Overlay
+  // 2. Warning & Lock Overlay
   const overlay = document.createElement("div");
-  overlay.id = "menu-block-overlay";
+  overlay.id = "note-lock-overlay";
   overlay.style.cssText = `
     display: none;
     position: fixed;
     top: 0; left: 0; width: 100vw; height: 100vh;
-    background: rgba(0, 0, 0, 0.9);
+    background: rgba(0, 0, 0, 0.92);
     color: #ffffff;
     z-index: 9999999;
     flex-direction: column;
@@ -3002,35 +3002,31 @@ document.addEventListener("DOMContentLoaded", function () {
   `;
   document.body.appendChild(overlay);
 
-  // 3rd Attempt -> Blur & Permanently Disable Screen
-  function blurAndDisable() {
-    isBlocked = true;
-    localStorage.setItem(BLOCK_KEY, "true");
-    document.body.classList.add("menu-blurred");
+  function blurAndDisable(title, message, saveBlock) {
+    if (saveBlock) localStorage.setItem(BLOCK_KEY, "true");
+    document.body.classList.add("note-locked");
     document.body.style.overflow = "hidden";
     overlay.style.display = "flex";
     overlay.innerHTML = `
       <div style="font-size: 54px; margin-bottom: 12px;">🔒</div>
-      <h2 style="color: #ff4d4d; margin: 0 0 10px; font-size: 24px;">Access Blocked & Blurred</h2>
+      <h2 style="color: #ff4d4d; margin: 0 0 10px; font-size: 24px;">${title}</h2>
       <p style="color: #eee; max-width: 340px; font-size: 16px; line-height: 1.5;">
-        You opened the menu 3 times. Your screen has been permanently blurred and disabled.
+        ${message}
       </p>
     `;
   }
 
-  // 1st & 2nd Attempt -> Show Warning Only (No Blur Yet)
-  function showWarning(attemptNumber) {
-    const remaining = 3 - attemptNumber;
-    document.body.classList.remove("menu-blurred");
+  function warnUser(attempt) {
+    document.body.classList.remove("note-locked");
     document.body.style.overflow = "hidden";
     overlay.style.display = "flex";
     overlay.innerHTML = `
       <div style="font-size: 54px; margin-bottom: 12px;">⚠️</div>
-      <h2 style="color: #f5e642; margin: 0 0 10px; font-size: 24px;">Warning (${attemptNumber} of 2): Menu Detected</h2>
+      <h2 style="color: #f5e642; margin: 0 0 10px; font-size: 24px;">Warning (${attempt} of 2): Sharing / Menu Action Detected</h2>
       <p style="color: #eee; max-width: 340px; font-size: 16px; line-height: 1.5; margin-bottom: 22px;">
-        Opening the browser menu to share or download is not allowed. You have ${remaining} warning(s) left before your screen is permanently blurred.
+        Using the menu to share or download this note is strictly prohibited. Shared links and downloads are disabled, and one more attempt will blur your screen.
       </p>
-      <button id="menu-warn-ok-btn" style="
+      <button id="note-warn-ok" style="
         background: #f5e642;
         color: #000;
         border: none;
@@ -3042,54 +3038,92 @@ document.addEventListener("DOMContentLoaded", function () {
       ">I Understand</button>
     `;
 
-    document.getElementById("menu-warn-ok-btn").onclick = function () {
+    document.getElementById("note-warn-ok").onclick = function () {
       overlay.style.display = "none";
       document.body.style.overflow = "auto";
     };
   }
 
-  // Handle each 3-dot menu trigger
-  function onMenuAttempt() {
-    if (isBlocked) return;
+  // ==========================================================
+  // 1. DISABLE DOWNLOADED FILES (3-Dot -> Download)
+  // ==========================================================
+  if (window.location.protocol === "file:" || window.location.protocol === "content:") {
+    blurAndDisable(
+      "Downloaded File Disabled",
+      "Offline or downloaded copies from the browser menu are disabled and blurred.",
+      false
+    );
+    return;
+  }
 
-    // Prevent double-counting while the warning popup is still open
-    if (overlay.style.display === "flex") return;
+  // ==========================================================
+  // 2. DISABLE SHARED LINKS (3-Dot -> Share / Copy Link)
+  // ==========================================================
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("paid") === "1") {
+    localStorage.setItem(BUYER_KEY, "true");
+    window.history.replaceState({}, document.title, window.location.origin + window.location.pathname);
+  }
 
-    const now = Date.now();
-    if (now - lastTrigger < 1500) return;
-    lastTrigger = now;
+  if (localStorage.getItem(BUYER_KEY) !== "true") {
+    blurAndDisable(
+      "Shared Link Disabled",
+      "This note is locked to the original buyer. Shared links cannot be viewed.",
+      false
+    );
+    return;
+  }
+
+  // ==========================================================
+  // 3. WARN ON MENU / SHARE LEAVE (2 Warnings -> 3rd Blur)
+  // ==========================================================
+  let strikes = parseInt(localStorage.getItem(STRIKE_KEY) || "0", 10);
+  let isBlocked = localStorage.getItem(BLOCK_KEY) === "true";
+
+  if (isBlocked) {
+    blurAndDisable(
+      "Access Disabled & Blurred",
+      "Multiple attempts to share or export this note were detected. Your access is permanently blurred.",
+      true
+    );
+    return;
+  }
+
+  function recordMenuShareAttempt() {
+    if (isBlocked || overlay.style.display === "flex") return;
 
     strikes += 1;
     localStorage.setItem(STRIKE_KEY, strikes.toString());
 
     if (strikes <= 2) {
-      // 1st and 2nd attempt -> Warn
-      showWarning(strikes);
+      warnUser(strikes);
     } else {
-      // 3rd attempt -> Blur & Disable
-      blurAndDisable();
+      isBlocked = true;
+      blurAndDisable(
+        "Access Disabled & Blurred",
+        "Multiple attempts to share or export this note were detected. Your access is permanently blurred.",
+        true
+      );
     }
   }
 
-  // Keep blurred if user already hit 3 strikes earlier
-  if (isBlocked) {
-    blurAndDisable();
-    return;
-  }
-
-  // Detect custom website 3-dot button click (if you have one)
-  document.addEventListener("click", (e) => {
-    const target = e.target.closest("#three-dot-menu, .three-dot-btn, [data-menu='three-dot']");
-    if (target) {
-      e.preventDefault();
-      e.stopPropagation();
-      onMenuAttempt();
+  // Fires reliably on mobile Chrome/Safari when user taps 3-dot -> Share (opens share sheet/WhatsApp)
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      recordMenuShareAttempt();
     }
-  }, true);
+  });
 
-  // Detect browser 3-dot menu opening
-  window.addEventListener("blur", () => {
-    onMenuAttempt();
+  // Also block in-page Share API & Right-Click Save
+  if (navigator.share) {
+    navigator.share = () => {
+      recordMenuShareAttempt();
+      return Promise.reject(new Error("Disabled"));
+    };
+  }
+  document.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    recordMenuShareAttempt();
   });
 });
 
