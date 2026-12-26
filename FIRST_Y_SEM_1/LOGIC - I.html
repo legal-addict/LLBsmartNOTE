@@ -2769,10 +2769,9 @@ document.addEventListener("keydown", e => {
 
 	
 document.addEventListener("DOMContentLoaded", function () {
-  const SS_STRIKE_KEY = "note_ss_strikes_final";
-  const MENU_STRIKE_KEY = "note_menu_strikes_final";
-  const BLOCK_KEY = "note_permanently_blocked_final";
-  const BUYER_KEY = "note_verified_buyer_final";
+  const STRIKE_KEY = "note_strikes_noexp_v1";
+  const BLOCK_KEY = "note_blocked_noexp_v1";
+  const BUYER_DEVICE_KEY = "note_verified_buyer_noexp_v1";
 
   // 1. Blur & Anti-Copy / Anti-Print CSS
   const style = document.createElement("style");
@@ -2781,7 +2780,7 @@ document.addEventListener("DOMContentLoaded", function () {
       user-select: none !important;
       -webkit-user-select: none !important;
     }
-    body.note-locked > *:not(#note-shield-overlay) {
+    body.note-disabled > *:not(#note-shield-overlay) {
       filter: blur(22px) !important;
       pointer-events: none !important;
       user-select: none !important;
@@ -2792,14 +2791,14 @@ document.addEventListener("DOMContentLoaded", function () {
   `;
   document.head.appendChild(style);
 
-  // 2. Full-screen Warning & Lock Overlay
+  // 2. Full-screen Warning & Disable Overlay
   const overlay = document.createElement("div");
   overlay.id = "note-shield-overlay";
   overlay.style.cssText = `
     display: none;
     position: fixed;
     top: 0; left: 0; width: 100vw; height: 100vh;
-    background: rgba(0, 0, 0, 0.92);
+    background: rgba(0, 0, 0, 0.93);
     color: #ffffff;
     z-index: 9999999;
     flex-direction: column;
@@ -2811,9 +2810,11 @@ document.addEventListener("DOMContentLoaded", function () {
   `;
   document.body.appendChild(overlay);
 
-  function blurAndLock(title, message, saveBlock) {
-    if (saveBlock) localStorage.setItem(BLOCK_KEY, "true");
-    document.body.classList.add("note-locked");
+  function disableAndBlur(title, message, savePermanentBlock) {
+    if (savePermanentBlock) {
+      localStorage.setItem(BLOCK_KEY, "true");
+    }
+    document.body.classList.add("note-disabled");
     document.body.style.overflow = "hidden";
     overlay.style.display = "flex";
     overlay.innerHTML = `
@@ -2825,17 +2826,17 @@ document.addEventListener("DOMContentLoaded", function () {
     `;
   }
 
-  function showWarning(title, message) {
-    document.body.classList.remove("note-locked");
+  function warnBuyer(actionName) {
+    document.body.classList.remove("note-disabled");
     document.body.style.overflow = "hidden";
     overlay.style.display = "flex";
     overlay.innerHTML = `
       <div style="font-size: 54px; margin-bottom: 12px;">⚠️</div>
-      <h2 style="color: #f5e642; margin: 0 0 10px; font-size: 24px;">${title}</h2>
+      <h2 style="color: #f5e642; margin: 0 0 10px; font-size: 24px;">Warning (1 of 2): ${actionName}</h2>
       <p style="color: #eee; max-width: 340px; font-size: 16px; line-height: 1.5; margin-bottom: 22px;">
-        ${message}
+        Sharing, downloading, or taking screenshots of this note is strictly prohibited. One more attempt will permanently blur and disable your access.
       </p>
-      <button id="note-warn-ok" style="
+      <button id="note-warn-ok-btn" style="
         background: #f5e642;
         color: #000;
         border: none;
@@ -2847,163 +2848,144 @@ document.addEventListener("DOMContentLoaded", function () {
       ">I Understand</button>
     `;
 
-    document.getElementById("note-warn-ok").onclick = function () {
+    document.getElementById("note-warn-ok-btn").onclick = function () {
       overlay.style.display = "none";
       document.body.style.overflow = "auto";
     };
   }
 
   // ==========================================================
-  // A. BLOCK DOWNLOADED FILES & SHARED LINKS
+  // STEP 1: DISABLE DOWNLOADED / OFFLINE FILES IMMEDIATELY
   // ==========================================================
-  if (window.location.protocol === "file:" || window.location.protocol === "content:") {
-    blurAndLock(
-      "Downloaded File Disabled",
-      "Offline or downloaded copies of this note cannot be viewed.",
+  if (
+    window.location.protocol === "file:" ||
+    window.location.protocol === "content:" ||
+    window.location.hostname === ""
+  ) {
+    disableAndBlur(
+      "Downloaded Copy Disabled",
+      "Downloaded or offline copies of this note are disabled and cannot be viewed.",
       false
     );
     return;
   }
 
+  // ==========================================================
+  // STEP 2: UNLOCK FOR PAYING BUYERS (NEVER EXPIRES) & BLOCK SHARED LINKS
+  // ==========================================================
   const params = new URLSearchParams(window.location.search);
+
+  // When buyer opens the post-payment link (?paid=1), unlock their device & clean the URL bar
   if (params.get("paid") === "1") {
-    localStorage.setItem(BUYER_KEY, "true");
+    localStorage.setItem(BUYER_DEVICE_KEY, "true");
     window.history.replaceState({}, document.title, window.location.origin + window.location.pathname);
   }
 
-  if (localStorage.getItem(BUYER_KEY) !== "true") {
-    blurAndLock(
+  // If someone opens a shared link without '?paid=1', blur & disable immediately
+  if (localStorage.getItem(BUYER_DEVICE_KEY) !== "true") {
+    disableAndBlur(
       "Shared Link Disabled",
-      "This note is private to the original buyer. Shared links cannot display the content.",
+      "This note is private to verified buyers. Shared links cannot display the content.",
       false
     );
     return;
   }
 
   // ==========================================================
-  // B. CHECK IF USER WAS ALREADY PERMANENTLY BLOCKED
+  // STEP 3: DISABLE BUYER'S ACCESS ON REPEAT SHARE / DOWNLOAD / SS
   // ==========================================================
-  let ssStrikes = parseInt(localStorage.getItem(SS_STRIKE_KEY) || "0", 10);
-  let menuStrikes = parseInt(localStorage.getItem(MENU_STRIKE_KEY) || "0", 10);
+  let strikes = parseInt(localStorage.getItem(STRIKE_KEY) || "0", 10);
   let isBlocked = localStorage.getItem(BLOCK_KEY) === "true";
   let lastTrigger = 0;
 
   if (isBlocked) {
-    blurAndLock(
-      "Screen Blurred & Blocked",
-      "Multiple policy violations were detected. Your access to this note is permanently locked.",
+    disableAndBlur(
+      "Access Disabled & Blurred",
+      "You attempted to share, download, or screenshot this note multiple times. Your access is permanently disabled.",
       true
     );
     return;
   }
 
-  // ==========================================================
-  // C. SCREENSHOT / COPY / SAVE (1st Warn -> 2nd Blur)
-  // ==========================================================
-  function recordScreenshotOrCopy(actionName) {
+  function handleViolation(actionName) {
     if (isBlocked || overlay.style.display === "flex") return;
 
     const now = Date.now();
     if (now - lastTrigger < 1500) return;
     lastTrigger = now;
 
-    ssStrikes += 1;
-    localStorage.setItem(SS_STRIKE_KEY, ssStrikes.toString());
+    strikes += 1;
+    localStorage.setItem(STRIKE_KEY, strikes.toString());
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText("").catch(() => {});
     }
 
-    if (ssStrikes === 1) {
-      showWarning(
-        `Warning (1 of 2): ${actionName}`,
-        "Screenshots, copying, and downloading are strictly prohibited. One more attempt will permanently blur your screen."
-      );
+    if (strikes === 1) {
+      warnBuyer(actionName);
     } else {
       isBlocked = true;
-      blurAndLock(
-        "Screen Blurred & Blocked",
-        "You attempted to capture, copy, or save this note twice. Your screen has been permanently blurred.",
+      disableAndBlur(
+        "Access Disabled & Blurred",
+        "You attempted to share, download, or screenshot this note multiple times. Your access is permanently disabled.",
         true
       );
     }
   }
 
-  // 3-finger mobile screenshot
+  // Detect 3-finger screenshot
   document.addEventListener("touchstart", (e) => {
     if (e.touches && e.touches.length >= 3) {
-      recordScreenshotOrCopy("Screenshot Detected");
+      handleViolation("Screenshot Detected");
     }
   }, { passive: true });
 
-  // Desktop screenshot keys
+  // Detect desktop screenshot shortcuts
   document.addEventListener("keyup", (e) => {
     const k = e.key.toLowerCase();
     if (
       e.key === "PrintScreen" ||
       ((e.metaKey || e.ctrlKey) && e.shiftKey && ["3", "4", "5", "s"].includes(k))
     ) {
-      recordScreenshotOrCopy("Screenshot Detected");
+      handleViolation("Screenshot Detected");
     }
   });
 
-  // Save/Print/Copy/Right-Click
+  // Detect Save/Download (Ctrl+S), Print (Ctrl+P), Copy (Ctrl+C)
   document.addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (k === "s" || k === "p" || k === "c")) {
       e.preventDefault();
-      recordScreenshotOrCopy("Download / Copy Blocked");
+      handleViolation("Download / Copy Blocked");
     }
   });
 
+  // Detect Right-Click & Text Copy
   document.addEventListener("contextmenu", (e) => {
     e.preventDefault();
-    recordScreenshotOrCopy("Right-Click Blocked");
+    handleViolation("Right-Click / Save Blocked");
   });
 
   document.addEventListener("copy", (e) => {
     e.preventDefault();
-    recordScreenshotOrCopy("Copy Blocked");
+    handleViolation("Copy Blocked");
   });
 
-  // ==========================================================
-  // D. MENU / SHARE LEAVE (2 Warnings -> 3rd Blur)
-  // ==========================================================
-  function recordMenuShare() {
-    if (isBlocked || overlay.style.display === "flex") return;
-
-    menuStrikes += 1;
-    localStorage.setItem(MENU_STRIKE_KEY, menuStrikes.toString());
-
-    if (menuStrikes <= 2) {
-      showWarning(
-        `Warning (${menuStrikes} of 2): Menu / Share Detected`,
-        "Using the browser menu to share or export this note is not allowed. On the 3rd attempt, your screen will be permanently blurred."
-      );
-    } else {
-      isBlocked = true;
-      blurAndLock(
-        "Screen Blurred & Blocked",
-        "You attempted to share or leave via the menu 3 times. Your access has been permanently blurred.",
-        true
-      );
-    }
-  }
-
+  // Detect leaving page to share via WhatsApp/Menu
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      recordMenuShare();
+      handleViolation("Share / Menu Action Detected");
     }
   });
 
   if (navigator.share) {
     navigator.share = () => {
-      recordMenuShare();
+      handleViolation("Share Blocked");
       return Promise.reject(new Error("Sharing disabled"));
     };
   }
 });
-
 </script>
+
 </body>
 </html>
